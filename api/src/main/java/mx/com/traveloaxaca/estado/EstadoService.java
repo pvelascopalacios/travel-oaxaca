@@ -19,7 +19,7 @@ public class EstadoService {
 
     public Map<String, Object> estado() {
         Map<String, Object> api = new LinkedHashMap<>();
-        api.put("nombre", "Travel Oaxaca API");
+        api.put("nombre", "Andanza API");
         api.put("version", version);
 
         Map<String, Object> base = new LinkedHashMap<>();

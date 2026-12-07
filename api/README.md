@@ -1,4 +1,4 @@
-# Travel Oaxaca API
+# Andanza API
 
 API en Spring Boot 3 (Java 21) para la app móvil, el portal de negocios y el panel de administración.
 Se conecta a PostgreSQL 16 con PostGIS. Va por el **paso 3** del plan (base, acceso, catálogos y negocios).

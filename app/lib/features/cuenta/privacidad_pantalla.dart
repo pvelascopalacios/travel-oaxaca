@@ -119,7 +119,7 @@ class _PrivacidadPantallaState extends ConsumerState<PrivacidadPantalla> {
         GrupoFilas(
           filas: [
             FilaAjuste(icono: Icons.insights_outlined, titulo: 'Mejorar la app con estadísticas', detalle: 'Datos de uso anónimos', final_: interruptor('analitica')),
-            FilaAjuste(icono: Icons.mark_email_unread_outlined, titulo: 'Novedades y promociones', detalle: 'Avisos de Travel Oaxaca por correo', final_: interruptor('marketing')),
+            FilaAjuste(icono: Icons.mark_email_unread_outlined, titulo: 'Novedades y promociones', detalle: 'Avisos de Andanza por correo', final_: interruptor('marketing')),
           ],
         ),
         const TituloGrupo('Lo que aceptaste'),

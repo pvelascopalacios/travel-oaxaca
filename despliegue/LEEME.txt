@@ -1,0 +1,100 @@
+DESPLIEGUE DE ANDANZA EN UN SOLO SERVIDOR (AWS Lightsail o EC2)  -  dominio: andanzaoaxaca.mx
+==========================================================================================
+HONESTO: no tengo servidor aqui, asi que NADA de esto se ejecuto de punta a punta. Lo que si verifique:
+el docker-compose.yml valida con Docker Compose, y las rutas, variables y puertos salen de tu codigo real
+(commit b964a54). La primera vez algo puede fallar: pegame el mensaje de error y lo corrijo.
+
+QUE QUEDA CORRIENDO (todo en un servidor, solo Caddy abre puertos al mundo)
+  andanzaoaxaca.mx           -> web (Node con renderizado en servidor)         ; /api -> API
+  portal.andanzaoaxaca.mx    -> portal de negocios (archivos estaticos)        ; /api -> API
+  panel.andanzaoaxaca.mx     -> panel del equipo (archivos estaticos)          ; /api -> API
+  La API (Spring Boot) y la base (Postgres + PostGIS) NO se publican afuera.
+  Fotos: bucket de S3. Correo: servicio SMTP (Brevo gratis, ver paso 5).
+  La app del telefono usa  https://andanzaoaxaca.mx/api/v1  (no hace falta un subdominio "api").
+
+ANTES DE EMPEZAR (en tu PC)
+  a) Edita web\src\app\core\config.ts, linea 21:
+        export const PORTAL_PRODUCCION = 'https://portal.andanzaoaxaca.mx';
+     (hoy dice portal.traveloaxaca.mx; es el boton "Para negocios" de la web)
+  b) Copia la carpeta "despliegue" a la raiz del repo, haz commit y push (sin .env: ya esta en .gitignore).
+
+PASO 1. Servidor
+  - AWS Lightsail -> Create instance -> Linux/Unix -> "OS only" -> Ubuntu 24.04 LTS.
+  - Elige un plan con 4 GB de RAM (compilar Angular y Java necesita memoria; con menos puede fallar. Precios: revisalos
+    en la calculadora de AWS, no los verifique).
+  - Networking -> Create static IP y asocialo a la instancia (es la IP fija del dominio).
+  - Networking -> Firewall: deja 80 y 443 (TCP) abiertos a todos; 22 (SSH) restringido a TU IP.
+  - Activa los snapshots automaticos de Lightsail (un respaldo extra del disco completo).
+
+PASO 2. Dominio (en el registrador donde compraste andanzaoaxaca.mx)
+  Crea 4 registros tipo A, todos hacia la IP fija:   @   www   portal   panel
+  (Los cambios de DNS pueden tardar de minutos a unas horas.)
+
+PASO 3. Preparar el servidor (por SSH)
+  git clone https://github.com/pvelascopalacios/travel-oaxaca.git      (si el repo es privado usa un token de GitHub)
+  cd travel-oaxaca/despliegue
+  sudo bash servidor-inicial.sh        # instala Docker y 2 GB de swap
+  (cierra la sesion SSH y vuelve a entrar)
+
+PASO 4. Fotos en S3 (consola de AWS)
+  1. S3 -> Create bucket (nombre unico, ej. andanza-medios-prod). En "Block Public Access" desmarca "Block all public
+     access" (las fotos se leen publicamente; no hay nada privado en ese bucket).
+  2. Bucket -> Permissions -> Bucket policy: pega aws/politica-bucket-lectura-publica.json cambiando TU-BUCKET.
+  3. Bucket -> Permissions -> CORS: pega aws/cors-s3.json (permite que portal y panel suban fotos).
+  4. IAM -> Policies -> Create policy (JSON): aws/politica-usuario-iam.json cambiando TU-BUCKET.
+     IAM -> Users -> Create user (sin acceso a consola) -> adjunta esa politica -> Security credentials -> Create access key.
+     Guarda la llave y el secreto: van en .env (S3_ACCESO_LLAVE y S3_ACCESO_SECRETO).
+  5. S3_URL_PUBLICA = https://TU-BUCKET.s3.TU-REGION.amazonaws.com    (y S3_REGION = la region del bucket)
+
+PASO 5. Correo (SMTP)
+  Opcion gratuita recomendada: Brevo (plan gratis 300 correos al dia).
+  1. Crea cuenta en brevo.com -> agrega y autentica tu dominio andanzaoaxaca.mx (te da registros DNS: pegalos en tu
+     registrador; esto evita que tus correos caigan en spam).
+  2. SMTP & API -> SMTP keys -> genera una llave.
+  3. En .env:  SPRING_MAIL_HOST=smtp-relay.brevo.com   SPRING_MAIL_PORT=587
+               SPRING_MAIL_USERNAME=(el "login" que te muestra Brevo)   SPRING_MAIL_PASSWORD=(la llave SMTP)
+               CORREO_REMITENTE=no-responder@andanzaoaxaca.mx   (debe ser una direccion de tu dominio autenticado)
+  Los correos de verificar cuenta y restablecer clave llevan un enlace al portal (portal.andanzaoaxaca.mx).
+
+PASO 6. Configurar y levantar
+  cp .env.example .env
+  nano .env                  # llena TODO: claves, S3, correo. Para JWT_SECRETO:  openssl rand -base64 48
+  ./desplegar.sh             # tarda varios minutos la primera vez (compila API, web, portal y panel)
+  Revisa:  docker compose ps        y        docker compose logs -f api
+  Flyway crea toda la base sola en el primer arranque (V1 a V23).
+
+PASO 7. Primer ingreso
+  - ADMIN_CORREO y ADMIN_CLAVE del .env crean al primer administrador si no existe ninguno.
+  - Entra a https://panel.andanzaoaxaca.mx, cambia esa clave y BORRA ADMIN_CLAVE del .env (luego:  docker compose up -d).
+  - Prueba: registrar una cuenta en la web (debe llegar el correo), subir una foto desde el portal, ver /sitemap.xml.
+
+PASO 8. Respaldos (no te lo saltes: aqui vive todo)
+  ./respaldar.sh             # prueba una vez a mano; crea respaldos/andanza-FECHA.sql.gz
+  crontab -e   y agrega:   0 3 * * * /home/ubuntu/travel-oaxaca/despliegue/respaldar.sh >> /home/ubuntu/respaldo.log 2>&1
+  Copia fuera del servidor: crea otro bucket privado (ej. andanza-respaldos), instala aws cli en el servidor y define
+  RESPALDOS_S3=s3://andanza-respaldos/diario  en .env  (el script lo copia solo).
+  PRUEBA restaurar en algun momento: ./restaurar.sh respaldos/ARCHIVO.sql.gz  (reemplaza la base actual).
+
+ACTUALIZAR despues:   cd travel-oaxaca && git pull && cd despliegue && ./desplegar.sh
+
+APP DEL TELEFONO (cuando publiques)
+  flutter build appbundle --release ^
+    --dart-define=API_URL=https://andanzaoaxaca.mx/api/v1 ^
+    --dart-define=URL_TERMINOS=https://andanzaoaxaca.mx/es/terminos ^
+    --dart-define=URL_PRIVACIDAD=https://andanzaoaxaca.mx/es/privacidad
+  (^ es el salto de linea de cmd en Windows; en PowerShell es el acento grave `)
+
+NOTAS DE SEGURIDAD Y LIMITES
+  - SERVER_FORWARDHEADERSSTRATEGY=native (ya puesto) hace que la API vea la IP real de cada persona detras de Caddy. Sin eso,
+    los limites de intentos (5 ingresos fallidos, 10 registros por hora) contarian a todos como una sola IP.
+  - Esos limites viven en memoria y la API es UNA sola instancia: no la repliques sin antes cambiarlo.
+  - /api/docs (Swagger) esta bloqueado desde fuera. Si lo necesitas, dime y lo habilitamos solo para ti.
+  - Activa actualizaciones de seguridad automaticas:  sudo apt install unattended-upgrades
+  - Nunca subas .env ni respaldos\ a GitHub (.env ya esta ignorado; agrega la linea  despliegue/respaldos/  a tu .gitignore).
+  - Los .sh deben quedar con saltos de linea Linux (LF): ya va un .gitattributes que lo asegura al subirlos desde Windows.
+  - Los datos personales (correos, reseñas) viven en esa base: el aviso de privacidad que publicaste debe seguir siendo cierto
+    (respaldos incluidos: se borran a los 14 dias en el servidor).
+
+CONTENIDO
+  docker-compose.yml  Caddyfile  web.Dockerfile  caddy.Dockerfile  *.dockerignore  .env.example
+  desplegar.sh  servidor-inicial.sh  respaldar.sh  restaurar.sh  aws\ (3 JSON para S3 e IAM)

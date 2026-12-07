@@ -8,9 +8,9 @@ import { Sesion } from '../../core/sesion';
   template: `
     <div class="pagina">
       <div class="caja">
-        <div class="marca"><img src="logo-emblema.png" alt="" width="40" height="40" /><span>Travel Oaxaca<small>Panel de administración</small></span></div>
+        <div class="marca"><img src="logo-andanza.png" alt="" width="40" height="40" /><span>Andanza<small>Panel de administración</small></span></div>
         <h1>Esta cuenta no tiene acceso al panel</h1>
-        <p class="suave">El panel es solo para el equipo de Travel Oaxaca. Si eres dueño de un negocio, administra tu ficha desde el Portal del negocio.</p>
+        <p class="suave">El panel es solo para el equipo de Andanza. Si eres dueño de un negocio, administra tu ficha desde el Portal del negocio.</p>
         <button type="button" class="boton" (click)="salir()">Cerrar sesión</button>
       </div>
     </div>

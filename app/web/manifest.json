@@ -1,11 +1,11 @@
 {
-    "name": "travel_oaxaca_app",
-    "short_name": "travel_oaxaca_app",
+    "name": "Andanza",
+    "short_name": "Andanza",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Andanza: guia de Oaxaca.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

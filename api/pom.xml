@@ -14,7 +14,7 @@
   <artifactId>travel-oaxaca-api</artifactId>
   <version>0.1.0</version>
   <name>travel-oaxaca-api</name>
-  <description>API de Travel Oaxaca</description>
+  <description>API de Andanza</description>
 
   <properties>
     <java.version>21</java.version>

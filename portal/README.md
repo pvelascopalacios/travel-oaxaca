@@ -1,4 +1,4 @@
-# Travel Oaxaca · Portal del negocio (entregas 1 a 4)
+# Andanza · Portal del negocio (entregas 1 a 4)
 
 App Angular aparte del sitio público (sin SSR, solo navegador). Misma API, misma identidad.
 
@@ -11,7 +11,7 @@ App Angular aparte del sitio público (sin SSR, solo navegador). Misma API, mism
 - **Fotos** (`/negocios/:id/fotos`): subir varias (JPEG, PNG o WebP, hasta 10 MB; el plan fija el cupo: Gratis 3, Pro 15, Destacado 30, y 20 como tope), pie de foto al subir, avance, reintentar, ordenar con flechas, elegir portada y quitar con confirmación. Muestra si cada foto está aprobada, en revisión o rechazada (con el motivo).
 - **Menú / Habitaciones / Tours y experiencias / Productos** (`/negocios/:id/opciones`): el título y el formulario dependen de la categoría. Crear, cambiar, publicar, pausar, archivar, eliminar y ordenar. El plan Gratis no incluye opciones y ve el aviso con lo que incluye cada plan.
 - **Promociones** (`/negocios/:id/promociones`): descuento en %, descuento en pesos, 2×1 o regalo; título y descripción es/en, código, condiciones y a qué opción aplica. «Guardar borrador» o «Guardar y enviar a revisión». Solo se editan los borradores; las demás se eliminan y se crean de nuevo. Muestra el motivo si el equipo pidió cambios. Plan sin promociones: aviso con enlace a los planes. Enviar a revisión exige ficha publicada.
-- **Plan y pagos** (`/negocios/:id/plan`), solo lectura: plan y vigencia (con aviso de gracia o por vencer), uso de fotos y opciones, comparación de planes con precios del catálogo (si no hay precio vigente, no se muestra), historial de suscripciones y pagos. Cada bloque falla por separado. El cambio de plan lo registra el equipo de Travel Oaxaca tras el pago.
+- **Plan y pagos** (`/negocios/:id/plan`), solo lectura: plan y vigencia (con aviso de gracia o por vencer), uso de fotos y opciones, comparación de planes con precios del catálogo (si no hay precio vigente, no se muestra), historial de suscripciones y pagos. Cada bloque falla por separado. El cambio de plan lo registra el equipo de Andanza tras el pago.
 - **Equipo** (`/negocios/:id/equipo`): cualquiera ve quién administra el negocio; el propietario invita por correo (la persona debe tener cuenta con correo verificado) y quita colaboradores o cancela invitaciones.
 - **Invitaciones recibidas**: en «Mis negocios» aparecen para aceptar o rechazar.
 

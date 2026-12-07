@@ -1,0 +1,107 @@
+# Producción en un solo servidor: base de datos, API, web (SSR) y Caddy (HTTPS + portal + panel).
+# Uso:  cp .env.example .env  ->  editar .env  ->  docker compose up -d --build
+# Todo se publica por Caddy (puertos 80 y 443). La base de datos y la API NO se exponen afuera.
+
+name: andanza
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: traveloaxaca
+      POSTGRES_USER: ${DB_USER:-traveloaxaca}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-traveloaxaca} -d traveloaxaca"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/traveloaxaca
+      DB_USER: ${DB_USER:-traveloaxaca}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRETO: ${JWT_SECRETO:?Falta JWT_SECRETO en .env (minimo 32 caracteres)}
+      # Los usuarios entran por la web, el portal y el panel; todos llaman a /api de su propio dominio.
+      CORS_ORIGENES: https://${DOMINIO:?Falta DOMINIO en .env},https://portal.${DOMINIO},https://panel.${DOMINIO}
+      # Los correos de verificar cuenta y restablecer clave apuntan al portal.
+      URL_PORTAL: https://portal.${DOMINIO}
+      # Detrás de Caddy: toma la IP real de cada persona (X-Forwarded-For). Sin esto, todos serian "la misma IP"
+      # y los límites de intentos (5 ingresos fallidos, 10 registros por hora) afectarian a todo el mundo a la vez.
+      SERVER_FORWARDHEADERSSTRATEGY: native
+      CORREO_MODO: smtp
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-no-responder@${DOMINIO}}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:?Falta SPRING_MAIL_HOST en .env}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:?Falta SPRING_MAIL_USERNAME en .env}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:?Falta SPRING_MAIL_PASSWORD en .env}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
+      ADMIN_CORREO: ${ADMIN_CORREO:-}
+      ADMIN_CLAVE: ${ADMIN_CLAVE:-}
+      ALMACEN_MODO: s3
+      S3_BUCKET: ${S3_BUCKET:?Falta S3_BUCKET en .env}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: ""
+      S3_ENDPOINT_PUBLICO: ""
+      S3_ACCESO_LLAVE: ${S3_ACCESO_LLAVE:?Falta S3_ACCESO_LLAVE en .env}
+      S3_ACCESO_SECRETO: ${S3_ACCESO_SECRETO:?Falta S3_ACCESO_SECRETO en .env}
+      S3_RUTA_ESTILO: "false"
+      S3_URL_PUBLICA: ${S3_URL_PUBLICA:?Falta S3_URL_PUBLICA en .env}
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  web:
+    build:
+      context: ..
+      dockerfile: despliegue/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      PORT: "4000"
+      # Para el mapa del sitio y los enlaces /r/CODIGO el servidor Node habla directo con la API.
+      API_URL: http://api:8080/api/v1
+      SITE_URL: https://${DOMINIO}
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: despliegue/caddy.Dockerfile
+      args:
+        SITIO_URL: https://${DOMINIO}
+        CONTACTO_PLANES: ${CONTACTO_PLANES:-}
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web
+    environment:
+      DOMINIO: ${DOMINIO:?Falta DOMINIO en .env}
+      CORREO_ACME: ${CORREO_ACME:?Falta CORREO_ACME en .env (tu correo, para avisos del certificado)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_datos:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # La web (SSR) llama a https://DOMINIO/api/... desde dentro de Docker: este alias la manda a Caddy
+        # sin salir a internet y con el certificado valido.
+        aliases:
+          - ${DOMINIO}
+
+volumes:
+  datos:
+  caddy_datos:
+  caddy_config:

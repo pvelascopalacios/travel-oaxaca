@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+**/.git
+api
+app
+web
+despliegue/respaldos
+despliegue/.env

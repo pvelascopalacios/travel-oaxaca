@@ -1,40 +1,29 @@
-ENLAZAR «ACEPTO LOS TÉRMINOS Y EL AVISO DE PRIVACIDAD»  ·  API + app + web
-NO compilado aquí. Prueba y dime si marca algo.
+MARCA ANDANZA - SCRIPT DE RENOMBRADO (v3, verificado contra tu repo de GitHub, commit b964a54)
+===========================================================
+No lo pude correr en Windows aqui. Probe las mismas reglas con Python sobre tu repo real (el que subiste hoy):
+cambia 36 archivos, los 8 cambios exactos de nombre en telefono/navegador encajan y despues no queda ningun
+"Travel Oaxaca" con espacio. Lo unico que sigue diciendo traveloaxaca son identificadores tecnicos (a proposito).
 
-1) API  (archivo nuevo)
-   api/src/main/resources/db/migration/V22__version_textos_legales.sql
-   → Pone version_terminos y version_privacidad en "2026-12" (solo si siguen en "1").
-   → Si ya tienes una V22 en tu carpeta, renómbrala al número que siga (V23…).
-   → Al reiniciar la API, Flyway la aplica sola.
+ESTADO DE TU REPO: los iconos, logos y V23 ya estan en GitHub, pero el script NO se habia aplicado:
+los textos siguen diciendo Travel Oaxaca. Solo falta este script y logo-andanza-grande.png.
 
-2) APP  (reemplaza el archivo)
-   app/lib/features/auth/registro_pantalla.dart
-   → «términos» y «aviso de privacidad» ahora son enlaces tocables que abren la página en el navegador.
-   → Si tu registro_pantalla.dart tiene cambios que no subiste a GitHub, mejor aplica a mano estos 4 cambios:
-        a) imports: 'package:flutter/gestures.dart', '../../core/config.dart' y
-           '../cuenta/privacidad_pantalla.dart' show abrirTextoLegal
-        b) en el State: los dos TapGestureRecognizer (_tocarTerminos y _tocarPrivacidad) y su dispose()
-        c) la constante _estiloEnlace
-        d) el title del CheckboxListTile pasa de Text(...) a Text.rich(...)
-   → Para que abran la página, compila con tu dirección:
-        flutter run --dart-define=URL_TERMINOS=http://10.0.2.2:4200/es/terminos --dart-define=URL_PRIVACIDAD=http://10.0.2.2:4200/es/privacidad
-     (10.0.2.2 es tu PC desde el emulador de Android. En producción usa tu dominio real.)
-     Sin esas direcciones, el toque avisa que el texto estará disponible cuando se publique el sitio.
+Que cambia respecto al script anterior
+- Revisa TODO el codigo de api, app, web, portal y panel (ts, html, scss, dart, java, json, yml, md, txt...),
+  no solo algunas carpetas. Entran tambien los json de web\public\contenido y las plantillas.
+- Atrapa "Travel Oaxaca" aunque tenga salto de linea o &nbsp; en medio, y "TRAVEL OAXACA" en mayusculas.
+- Ya no depende de recordar -Aplicar: muestra la lista y pregunta "Aplicar? (S/N)". Con -SoloVista solo muestra.
+- Al final lista, con archivo y numero de linea, lo que AUN diga "Travel Oaxaca". Si sale algo que si debe
+  cambiar, pegamelo aqui y lo ajusto.
+- Cambia tambien logo-emblema-grande.png -> logo-andanza-grande.png (incluido en este zip).
 
-3) WEB  (3 cambios pequeños, a mano)
-   a) web/src/app/pages/ingresar/ingresar.html  (línea del «acepto»). Que los dos enlaces abran en otra pestaña:
-        <span>{{ i18n.t('acepto') }} <a [routerLink]="['/', i18n.lang(), 'terminos']" target="_blank" rel="noopener">{{ i18n.t('pieTerminos') }}</a> / <a [routerLink]="['/', i18n.lang(), 'privacidad']" target="_blank" rel="noopener">{{ i18n.t('pieAviso') }}</a>.</span>
-   b) web/src/app/core/api.ts
-        - agrega arriba, con los demás imports:   import { LEGAL_VERSION } from './legal';
-        - en registrarConsentimiento cambia  versionTexto: '1'  por  versionTexto: LEGAL_VERSION
-   c) web/src/app/pages/perfil/perfil.ts
-        - agrega arriba:   import { LEGAL_VERSION } from '../../core/legal';
-        - en el  this.consentimientos.set([...])  cambia  versionTexto: '1'  por  versionTexto: LEGAL_VERSION
-   (core/legal.ts viene en la entrega anterior de Privacidad y Términos.)
+Pasos
+1) Haz commit de lo que tengas.
+2) Copia este zip a la raiz del repo (agrega scripts\renombrar-marca.ps1 y web\public\logo-andanza-grande.png).
+3) Desde la raiz del repo:
+     powershell -ExecutionPolicy Bypass -File scripts\renombrar-marca.ps1
+   Revisa la lista, responde S.
+4) Prueba: ng serve (web, portal y panel) y flutter run (app).
+   Si el navegador sigue mostrando el logo viejo: Ctrl+F5 (cache).
 
-4) PORTAL: no cambia. Ya enlaza a /es/terminos y /es/privacidad en otra pestaña.
-
-CÓMO PROBAR
-   · App: Crear cuenta → toca «términos» y «aviso de privacidad»: se abre la página en el navegador.
-   · Crea una cuenta nueva y revisa en Perfil → Mis datos y privacidad que dice «versión 2026-12».
-   · Web: Crear cuenta → los enlaces abren pestaña nueva y no pierdes lo escrito.
+Nota: web\src\app\core\config.ts tiene PORTAL_PRODUCCION = 'https://portal.traveloaxaca.mx' (dominio provisional).
+El script no lo toca; se cambia cuando decidas el dominio.

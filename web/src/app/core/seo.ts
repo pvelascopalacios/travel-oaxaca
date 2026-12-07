@@ -15,7 +15,7 @@ export class Seo {
 
   /** `ruta` va sin idioma ni diagonal inicial: '' para el inicio, 'dormir', 'negocio/hotel-x'. */
   pagina(titulo: string, descripcion: string, ruta = '', opciones: { noIndexar?: boolean; imagen?: string | null; idiomas?: readonly string[] | null; tipo?: string } = {}): void {
-    const completo = titulo.includes('Travel Oaxaca') ? titulo : `${titulo} · Travel Oaxaca`;
+    const completo = titulo.includes('Andanza') ? titulo : `${titulo} · Andanza`;
     this.titulo.setTitle(completo);
     this.doc.documentElement.lang = this.i18n.lang();
     const lang = this.i18n.lang();

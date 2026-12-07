@@ -8,3 +8,4 @@ build/
 *.iml
 .env
 *.log
+despliegue/respaldos/

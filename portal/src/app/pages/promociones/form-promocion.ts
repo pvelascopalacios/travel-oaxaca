@@ -104,7 +104,7 @@ export interface PromoGuardada {
           @if (err('condiciones'); as m) { <span class="msg">{{ m }}</span> }
         </label>
 
-        <p class="suave chico">Un borrador no se muestra a nadie. Al enviarla, el equipo de Travel Oaxaca la revisa antes de publicarla.</p>
+        <p class="suave chico">Un borrador no se muestra a nadie. Al enviarla, el equipo de Andanza la revisa antes de publicarla.</p>
 
         <div class="botones">
           <button type="submit" class="boton sec" [disabled]="trabajando()">{{ trabajando() && !enviando() ? 'Guardando…' : 'Guardar borrador' }}</button>

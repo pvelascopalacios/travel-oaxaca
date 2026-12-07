@@ -1,0 +1,70 @@
+{
+	# Correo para avisos de Let's Encrypt (opcional, definelo en .env como CORREO_ACME)
+	email {$CORREO_ACME}
+}
+
+(seguridad) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# ---------- Sitio publico (web con renderizado en servidor) ----------
+{$DOMINIO} {
+	import seguridad
+	# La documentacion interna de la API no se publica.
+	handle /api/docs* {
+		respond 404
+	}
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	# Todo lo demas (paginas, /r/*, /sitemap.xml, /robots.txt) lo atiende el servidor Node.
+	handle {
+		reverse_proxy web:4000
+	}
+}
+
+www.{$DOMINIO} {
+	redir https://{$DOMINIO}{uri} permanent
+}
+
+# ---------- Portal de negocios (archivos estaticos) ----------
+portal.{$DOMINIO} {
+	import seguridad
+	handle /api/docs* {
+		respond 404
+	}
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/portal
+		try_files {path} /index.html
+		header /index.html Cache-Control "no-cache"
+		header /config.json Cache-Control "no-cache"
+		file_server
+	}
+}
+
+# ---------- Panel del equipo (archivos estaticos) ----------
+panel.{$DOMINIO} {
+	import seguridad
+	handle /api/docs* {
+		respond 404
+	}
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/panel
+		try_files {path} /index.html
+		header /index.html Cache-Control "no-cache"
+		header /config.json Cache-Control "no-cache"
+		file_server
+	}
+}

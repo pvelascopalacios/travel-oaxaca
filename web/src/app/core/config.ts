@@ -18,18 +18,28 @@ export const SITE_URL = new InjectionToken<string>('SITE_URL', {
  * En desarrollo es localhost:4300. En producción CAMBIA `PORTAL_PRODUCCION` por el dominio real de tu portal
  * (o provee este token con otro valor al arrancar la app).
  */
-export const PORTAL_PRODUCCION = 'https://portal.traveloaxaca.mx';
+export const PORTAL_PRODUCCION = 'https://portal.andanzaoaxaca.mx';
 export const PORTAL_URL = new InjectionToken<string>('PORTAL_URL', {
   providedIn: 'root',
   factory: () =>
-    typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:4300' : PORTAL_PRODUCCION,
+    typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname)
+      ? 'http://localhost:4300'
+      : PORTAL_PRODUCCION,
 });
 
 export const IDIOMAS = ['es', 'en'] as const;
 export type Idioma = (typeof IDIOMAS)[number];
 /** Redes del pie. Pon la dirección completa; si la dejas vacía, ese ícono no aparece. */
-export const REDES_PUBLICAS: { clave: 'facebook' | 'instagram' | 'tiktok'; etiqueta: string; url: string }[] = [
-  { clave: 'facebook', etiqueta: 'Facebook · Oaxaca Explora', url: 'https://www.facebook.com/exploraoaxacamexico' },
+export const REDES_PUBLICAS: {
+  clave: 'facebook' | 'instagram' | 'tiktok';
+  etiqueta: string;
+  url: string;
+}[] = [
+  {
+    clave: 'facebook',
+    etiqueta: 'Facebook · Oaxaca Explora',
+    url: 'https://www.facebook.com/exploraoaxacamexico',
+  },
   { clave: 'instagram', etiqueta: 'Instagram', url: '' },
   { clave: 'tiktok', etiqueta: 'TikTok', url: '' },
 ];

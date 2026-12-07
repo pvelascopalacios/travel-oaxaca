@@ -196,7 +196,7 @@ export function mesAnterior(lista: ReporteMensual[], r: ReporteMensual): Reporte
 }
 
 export const ORIGENES: Record<string, string> = {
-  app: 'Travel Oaxaca (app)',
+  app: 'Andanza (app)',
   oaxaca_explora: 'Oaxaca Explora',
   enlace_directo: 'Enlace directo',
   compartido: 'Enlace compartido',

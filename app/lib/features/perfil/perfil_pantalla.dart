@@ -203,7 +203,7 @@ class _PerfilPantallaState extends ConsumerState<PerfilPantalla> {
                 child: const Text('Cerrar sesión', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
               ),
             ),
-            const Center(child: Text('Travel Oaxaca · versión 1.0.0', style: TextStyle(color: Colores.suave, fontSize: 12))),
+            const Center(child: Text('Andanza · versión 1.0.0', style: TextStyle(color: Colores.suave, fontSize: 12))),
           ],
         ),
       ),

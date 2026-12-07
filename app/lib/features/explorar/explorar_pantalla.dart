@@ -287,7 +287,7 @@ class _Hero extends StatelessWidget {
           top: arriba + 10,
           child: Row(
             children: [
-              Expanded(child: Text('Travel Oaxaca', style: titulo(17, color: Colors.white))),
+              Expanded(child: Text('Andanza', style: titulo(17, color: Colors.white))),
               _Avatar(inicial: inicial, alTocar: alPerfil, vidrio: true),
             ],
           ),

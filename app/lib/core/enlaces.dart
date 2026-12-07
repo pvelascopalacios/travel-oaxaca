@@ -25,7 +25,7 @@ class Enlaces {
   }
 
   static Future<void> whatsapp(BuildContext context, String numero, String negocio) {
-    final texto = Uri.encodeComponent('Hola, vi $negocio en Travel Oaxaca y me gustaría más información.');
+    final texto = Uri.encodeComponent('Hola, vi $negocio en Andanza y me gustaría más información.');
     return _abrir(context, Uri.parse('https://wa.me/${soloDigitos(numero)}?text=$texto'), 'No pudimos abrir WhatsApp.');
   }
 

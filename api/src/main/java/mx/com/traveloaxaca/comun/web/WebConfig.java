@@ -33,7 +33,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Bean
     public OpenAPI openApi(@Value("${app.version}") String version) {
         return new OpenAPI().info(new Info()
-                .title("API Travel Oaxaca")
+                .title("API Andanza")
                 .description("Servicios para la app móvil, el portal de negocios y el panel de administración")
                 .version(version))
                 .components(new Components().addSecuritySchemes("bearer",

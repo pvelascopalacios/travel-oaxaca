@@ -1,4 +1,4 @@
-# Travel Oaxaca — web pública (Angular 22 con renderizado en servidor)
+# Andanza — web pública (Angular 22 con renderizado en servidor)
 
 Zip 1 del Paso 10A: base, tema, navegación, buscador e inicio. Lo demás (listas, fichas, mapa) llega en los zips 2 y 3;
 sus rutas ya existen y muestran una pantalla provisional.

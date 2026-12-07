@@ -1,4 +1,4 @@
-# Travel Oaxaca · Panel de administración (entrega 5B)
+# Andanza · Panel de administración (entrega 5B)
 
 App Angular aparte del sitio público y del portal (sin SSR, solo navegador). Misma API, misma identidad. Para el equipo interno.
 

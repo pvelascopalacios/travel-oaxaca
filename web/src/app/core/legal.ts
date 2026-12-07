@@ -40,13 +40,13 @@ const C = LEGAL_CORREO;
 const es: Record<ClaveLegal, DocumentoLegal> = {
   privacidad: {
     titulo: 'Aviso de privacidad',
-    descripcion: 'Qué datos personales recabamos en Travel Oaxaca, para qué los usamos y cómo ejercer tus derechos.',
+    descripcion: 'Qué datos personales recabamos en Andanza, para qué los usamos y cómo ejercer tus derechos.',
     secciones: [
       {
         id: 'responsable',
         titulo: '1. Quién es el responsable',
         bloques: [
-          { p: `${R}, persona física (en adelante, «Travel Oaxaca»), con domicilio en ${D}, es responsable del tratamiento de tus datos personales. Para cualquier asunto de privacidad escríbenos a ${C}.` },
+          { p: `${R}, persona física (en adelante, «Andanza»), con domicilio en ${D}, es responsable del tratamiento de tus datos personales. Para cualquier asunto de privacidad escríbenos a ${C}.` },
         ],
       },
       {
@@ -85,7 +85,7 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
           { h3: 'Finalidades que requieren tu consentimiento' },
           {
             ul: [
-              '**Analítica:** medir cómo se usa Travel Oaxaca para mejorarlo.',
+              '**Analítica:** medir cómo se usa Andanza para mejorarlo.',
               '**Novedades:** enviarte recomendaciones, eventos o promociones.',
             ],
           },
@@ -139,7 +139,7 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
         id: 'menores',
         titulo: '8. Menores de edad',
         bloques: [
-          { p: 'Travel Oaxaca no está dirigido a menores de 18 años. Si crees que un menor creó una cuenta sin permiso de su madre, padre o tutor, avísanos y la eliminaremos.' },
+          { p: 'Andanza no está dirigido a menores de 18 años. Si crees que un menor creó una cuenta sin permiso de su madre, padre o tutor, avísanos y la eliminaremos.' },
         ],
       },
       {
@@ -160,13 +160,13 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
   },
   terminos: {
     titulo: 'Términos de uso',
-    descripcion: 'Las reglas para usar Travel Oaxaca: cuentas, reseñas, negocios y responsabilidades.',
+    descripcion: 'Las reglas para usar Andanza: cuentas, reseñas, negocios y responsabilidades.',
     secciones: [
       {
         id: 'que-es',
-        titulo: '1. Qué es Travel Oaxaca',
+        titulo: '1. Qué es Andanza',
         bloques: [
-          { p: 'Travel Oaxaca es una guía digital de Oaxaca: lugares, eventos, rutas y negocios locales. Nosotros mostramos información; **no vendemos servicios, no hacemos reservaciones ni cobramos por los negocios.** Cuando contactas a un negocio, el trato es directo entre tú y él.' },
+          { p: 'Andanza es una guía digital de Oaxaca: lugares, eventos, rutas y negocios locales. Nosotros mostramos información; **no vendemos servicios, no hacemos reservaciones ni cobramos por los negocios.** Cuando contactas a un negocio, el trato es directo entre tú y él.' },
         ],
       },
       {
@@ -196,7 +196,7 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
               'Escribe solo sobre experiencias reales y con respeto.',
               'No se permite ofender, discriminar, amenazar, publicar datos de otras personas, hacer publicidad ni subir fotos que no sean tuyas o que muestren a otras personas sin su permiso.',
               'Las fotos y reseñas pasan por moderación y pueden tardar en aparecer o no publicarse.',
-              'Sigues siendo dueño de lo que publicas, y nos das permiso gratuito y no exclusivo para mostrarlo en Travel Oaxaca y en las redes de Oaxaca Explora.',
+              'Sigues siendo dueño de lo que publicas, y nos das permiso gratuito y no exclusivo para mostrarlo en Andanza y en las redes de Oaxaca Explora.',
               'Puedes editar o borrar tus reseñas cuando quieras.',
             ],
           },
@@ -232,7 +232,7 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
       {
         id: 'propiedad',
         titulo: '8. Propiedad intelectual',
-        bloques: [{ p: `El nombre Travel Oaxaca, el logotipo, el diseño y el software son de ${R}. El contenido editorial de Oaxaca Explora es de sus autores. No puedes usarlos sin permiso por escrito.` }],
+        bloques: [{ p: `El nombre Andanza, el logotipo, el diseño y el software son de ${R}. El contenido editorial de Oaxaca Explora es de sus autores. No puedes usarlos sin permiso por escrito.` }],
       },
       {
         id: 'responsabilidad',
@@ -242,7 +242,7 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
       {
         id: 'cambios',
         titulo: '10. Cambios y terminación',
-        bloques: [{ p: 'Podemos actualizar estos términos y te avisaremos en el sitio y en la app. Puedes dejar de usar Travel Oaxaca y eliminar tu cuenta cuando quieras.' }],
+        bloques: [{ p: 'Podemos actualizar estos términos y te avisaremos en el sitio y en la app. Puedes dejar de usar Andanza y eliminar tu cuenta cuando quieras.' }],
       },
       {
         id: 'ley',
@@ -256,13 +256,13 @@ const es: Record<ClaveLegal, DocumentoLegal> = {
 const en: Record<ClaveLegal, DocumentoLegal> = {
   privacidad: {
     titulo: 'Privacy notice',
-    descripcion: 'What personal data Travel Oaxaca collects, why we use it, and how to exercise your rights.',
+    descripcion: 'What personal data Andanza collects, why we use it, and how to exercise your rights.',
     secciones: [
       {
         id: 'responsable',
         titulo: '1. Who is responsible',
         bloques: [
-          { p: `${R}, an individual (hereafter “Travel Oaxaca”), domiciled at ${D}, is responsible for processing your personal data. For any privacy matter, write to ${C}.` },
+          { p: `${R}, an individual (hereafter “Andanza”), domiciled at ${D}, is responsible for processing your personal data. For any privacy matter, write to ${C}.` },
         ],
       },
       {
@@ -301,7 +301,7 @@ const en: Record<ClaveLegal, DocumentoLegal> = {
           { h3: 'Purposes that need your consent' },
           {
             ul: [
-              '**Analytics:** measure how Travel Oaxaca is used so we can improve it.',
+              '**Analytics:** measure how Andanza is used so we can improve it.',
               '**News:** send you recommendations, events or promotions.',
             ],
           },
@@ -355,7 +355,7 @@ const en: Record<ClaveLegal, DocumentoLegal> = {
         id: 'menores',
         titulo: '8. Minors',
         bloques: [
-          { p: 'Travel Oaxaca is not directed at people under 18. If you believe a minor created an account without a parent’s or guardian’s permission, tell us and we will delete it.' },
+          { p: 'Andanza is not directed at people under 18. If you believe a minor created an account without a parent’s or guardian’s permission, tell us and we will delete it.' },
         ],
       },
       {
@@ -376,13 +376,13 @@ const en: Record<ClaveLegal, DocumentoLegal> = {
   },
   terminos: {
     titulo: 'Terms of use',
-    descripcion: 'The rules for using Travel Oaxaca: accounts, reviews, businesses and responsibilities.',
+    descripcion: 'The rules for using Andanza: accounts, reviews, businesses and responsibilities.',
     secciones: [
       {
         id: 'que-es',
-        titulo: '1. What Travel Oaxaca is',
+        titulo: '1. What Andanza is',
         bloques: [
-          { p: 'Travel Oaxaca is a digital guide to Oaxaca: places, events, routes and local businesses. We show information; **we do not sell services, make reservations or charge on behalf of businesses.** When you contact a business, the dealing is directly between you and it.' },
+          { p: 'Andanza is a digital guide to Oaxaca: places, events, routes and local businesses. We show information; **we do not sell services, make reservations or charge on behalf of businesses.** When you contact a business, the dealing is directly between you and it.' },
         ],
       },
       {
@@ -412,7 +412,7 @@ const en: Record<ClaveLegal, DocumentoLegal> = {
               'Write only about real experiences, and with respect.',
               'You may not insult, discriminate, threaten, post other people’s data, advertise, or upload photos that are not yours or that show other people without their permission.',
               'Photos and reviews go through moderation and may take time to appear or may not be published.',
-              'You remain the owner of what you post, and you give us a free, non-exclusive permission to show it on Travel Oaxaca and on the Oaxaca Explora channels.',
+              'You remain the owner of what you post, and you give us a free, non-exclusive permission to show it on Andanza and on the Oaxaca Explora channels.',
               'You can edit or delete your reviews at any time.',
             ],
           },
@@ -448,7 +448,7 @@ const en: Record<ClaveLegal, DocumentoLegal> = {
       {
         id: 'propiedad',
         titulo: '8. Intellectual property',
-        bloques: [{ p: `The Travel Oaxaca name, logo, design and software belong to ${R}. Oaxaca Explora editorial content belongs to its authors. You may not use them without written permission.` }],
+        bloques: [{ p: `The Andanza name, logo, design and software belong to ${R}. Oaxaca Explora editorial content belongs to its authors. You may not use them without written permission.` }],
       },
       {
         id: 'responsabilidad',
@@ -458,7 +458,7 @@ const en: Record<ClaveLegal, DocumentoLegal> = {
       {
         id: 'cambios',
         titulo: '10. Changes and termination',
-        bloques: [{ p: 'We may update these terms and will tell you on the site and in the app. You can stop using Travel Oaxaca and delete your account at any time.' }],
+        bloques: [{ p: 'We may update these terms and will tell you on the site and in the app. You can stop using Andanza and delete your account at any time.' }],
       },
       {
         id: 'ley',
