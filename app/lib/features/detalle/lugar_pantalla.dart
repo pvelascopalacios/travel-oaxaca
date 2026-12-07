@@ -11,6 +11,8 @@ import 'repositorio.dart';
 import 'widgets.dart';
 import '../../core/mapa_ubicacion.dart';
 import '../explorar/tipos_lugar.dart';
+import '../resenas_lugar/repositorio_lugar.dart';
+import '../resenas_lugar/seccion_resenas_lugar.dart';
 
 class LugarPantalla extends ConsumerWidget {
   const LugarPantalla({super.key, required this.slug});
@@ -22,14 +24,25 @@ class LugarPantalla extends ConsumerWidget {
     return datos.when(
       loading: () => const PantallaCargando(),
       error: (e, _) => PantallaError(error: e, reintentar: () => ref.invalidate(lugarProvider(slug))),
-      data: (l) => _Lugar(lugar: l),
+      data: (l) {
+        // Fotos de visitantes ya aprobadas: van después de las oficiales. Si fallan, la ficha se ve igual.
+        final visitantes = ref.watch(fotosVisitantesProvider(slug)).valueOrNull ?? const <FotoVisitante>[];
+        return _Lugar(
+          lugar: l,
+          fotosVisitantes: [
+            for (final f in visitantes)
+              Foto(url: f.url, pie: (f.autorNombre ?? '').isEmpty ? 'Foto de un visitante' : 'Foto de ${f.autorNombre}'),
+          ],
+        );
+      },
     );
   }
 }
 
 class _Lugar extends StatelessWidget {
-  const _Lugar({required this.lugar});
+  const _Lugar({required this.lugar, this.fotosVisitantes = const []});
   final LugarDetalle lugar;
+  final List<Foto> fotosVisitantes;
 
   Widget _bloque(String titulo, String? texto) {
     if ((texto ?? '').trim().isEmpty) return const SizedBox.shrink();
@@ -61,7 +74,7 @@ class _Lugar extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 CabeceraFoto(
-                  fotos: l.fotos,
+                  fotos: [...l.fotos, ...fotosVisitantes],
                   nombre: l.nombre,
                   corazon: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -132,6 +145,8 @@ class _Lugar extends StatelessWidget {
                             ],
                           ),
                         ],
+                        const SizedBox(height: 24),
+                        SeccionResenasLugar(lugar: l),
                         if (l.atractivos.isNotEmpty) ...[
                           const SizedBox(height: 24),
                           const TituloSeccion('Qué ver aquí'),

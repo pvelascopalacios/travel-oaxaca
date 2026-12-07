@@ -22,6 +22,7 @@ import 'features/perfil/favoritos_pantalla.dart';
 import 'features/rutas/ruta_pantalla.dart';
 import 'features/rutas/rutas_pantalla.dart';
 import 'features/resenas/escribir_resena_pantalla.dart';
+import 'features/resenas_lugar/escribir_resena_lugar_pantalla.dart';
 import 'features/resenas/mis_resenas_pantalla.dart';
 import 'features/perfil/perfil_pantalla.dart';
 import 'features/shell/shell.dart';
@@ -55,6 +56,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/resena',
         builder: (c, s) => s.extra is EscribirResenaArgs
             ? EscribirResenaPantalla(args: s.extra as EscribirResenaArgs)
+            : const MisResenasPantalla(),
+      ),
+      GoRoute(
+        path: '/resena-lugar',
+        builder: (c, s) => s.extra is EscribirResenaLugarArgs
+            ? EscribirResenaLugarPantalla(args: s.extra as EscribirResenaLugarArgs)
             : const MisResenasPantalla(),
       ),
       GoRoute(path: '/cuenta/datos', builder: (c, s) => const DatosPersonalesPantalla()),
