@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin, of, catchError } from 'rxjs';
-import { Api } from '../../core/api';
+import { ApiLugares } from '../../core/api-lugares';
 import { AccionLugar, ItemLugarComunidad, MOTIVO_LUGAR_MAX, TIPOS_COLA_LUGAR, errorDeMotivoLugar, estadoLugarTexto, estrellas } from '../../core/comunidad-lugares';
 import { ErrorApi, esperaTexto, fechaHora, leerError } from '../../core/panel';
 import { VacioEstado } from '../../shared/vacio';
@@ -19,7 +19,7 @@ export class ComunidadLugares {
   readonly tipo = input<string>();
   readonly pagina = input<string>();
 
-  private readonly api = inject(Api);
+  private readonly api = inject(ApiLugares);
 
   protected readonly tipos = TIPOS_COLA_LUGAR;
   protected readonly items = signal<ItemLugarComunidad[]>([]);

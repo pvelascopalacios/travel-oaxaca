@@ -27,6 +27,15 @@
 
     <p class="sub">Ubicación en el mapa (obligatoria para publicar)</p>
     <app-selector-mapa [latitud]="form.latitud" [longitud]="form.longitud" [centroLat]="centro().lat" [centroLng]="centro().lng" (elegido)="marcarPunto($event)" />
+    <div class="coordenadas">
+      <label>Latitud <span class="ayuda">(ej. 17.0654)</span>
+        <input name="latitud" inputmode="decimal" autocomplete="off" [value]="form.latitud ?? ''" (change)="escribirCoordenada('latitud', $any($event.target).value)" />
+      </label>
+      <label>Longitud <span class="ayuda">(ej. -96.7236)</span>
+        <input name="longitud" inputmode="decimal" autocomplete="off" [value]="form.longitud ?? ''" (change)="escribirCoordenada('longitud', $any($event.target).value)" />
+      </label>
+    </div>
+    <p class="chico suave">También puedes pegar «17.0654, -96.7236» (como lo copias de Google Maps) en cualquiera de los dos campos.</p>
     <div class="acciones">
       <span class="chico suave">{{ form.latitud !== null ? 'Latitud ' + form.latitud + ' · Longitud ' + form.longitud : 'Toca el mapa para marcar el punto.' }}</span>
       @if (form.latitud !== null) { <button type="button" class="mini" (click)="quitarPunto()">Quitar punto</button> }

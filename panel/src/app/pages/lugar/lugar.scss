@@ -6,3 +6,6 @@
   .portada { position: absolute; top: 6px; left: 6px; background: var(--ok); color: var(--sierra); }
   .mov { display: flex; flex-wrap: wrap; gap: 4px; }
 }
+
+.coordenadas { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .5rem; }
+@media (max-width: 520px) { .coordenadas { grid-template-columns: 1fr; } }

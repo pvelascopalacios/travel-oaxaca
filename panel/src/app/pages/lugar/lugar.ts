@@ -110,6 +110,25 @@ export class Lugar implements OnInit {
     this.cambio();
   }
 
+  /** Escribir las coordenadas a mano; acepta «lat, lng» pegado en cualquiera de los dos campos y la coma como decimal. */
+  protected escribirCoordenada(campo: 'latitud' | 'longitud', texto: string): void {
+    const t = texto.trim();
+    const par = t.match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);
+    const num = (s: string) => Number(s.replace(',', '.'));
+    if (par) {
+      this.form.latitud = Math.round(num(par[1]) * 1e6) / 1e6;
+      this.form.longitud = Math.round(num(par[2]) * 1e6) / 1e6;
+    } else if (t === '') {
+      this.form[campo] = null;
+    } else {
+      const n = num(t);
+      if (!isFinite(n)) { this.errores.update((e) => ({ ...e, latitud: 'Escribe solo números, por ejemplo 17.0654.' })); return; }
+      this.form[campo] = Math.round(n * 1e6) / 1e6;
+    }
+    this.errores.update((e) => { const { latitud: _omitido, ...resto } = e; return resto; });
+    this.cambio();
+  }
+
   protected quitarPunto(): void {
     this.form.latitud = null;
     this.form.longitud = null;
