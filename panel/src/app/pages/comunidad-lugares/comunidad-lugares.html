@@ -1,0 +1,85 @@
+<header class="cab">
+  <h1>Reseñas y fotos de lugares</h1>
+  <p class="suave chico">Lo que los visitantes envían sobre los lugares. Nada se muestra en la web ni en la app hasta que lo apruebas. Lo más antiguo primero.</p>
+</header>
+
+<nav class="tabs" aria-label="Tipos de elemento">
+  <a routerLink="/comunidad/lugares" [queryParams]="consulta({ tipo: null })" [class.on]="!tipoActual()">Todo @if (conteos()['resena_lugar'] !== undefined) { <i>{{ totalGeneral() }}</i> }</a>
+  @for (t of tipos; track t.clave) {
+    <a routerLink="/comunidad/lugares" [queryParams]="consulta({ tipo: t.clave })" [class.on]="tipoActual() === t.clave">{{ t.plural }} @if (conteos()[t.clave] !== undefined) { <i>{{ conteos()[t.clave] }}</i> }</a>
+  }
+  <a routerLink="/comunidad" class="otro">Moderación de negocios →</a>
+</nav>
+
+@if (aviso(); as a) { <p class="ok-aviso" role="status">{{ a }}</p> }
+
+@if (cargando() && items().length === 0) {
+  <p class="carga" aria-live="polite">Cargando…</p>
+} @else if (fallo(); as f) {
+  <p class="aviso" role="alert">{{ f.general }} <button type="button" class="enlace" (click)="cargar()">Reintentar</button></p>
+} @else if (items().length === 0) {
+  <app-vacio tipo="ok" icono="check" titulo="Todo al día">
+    <p>No hay reseñas ni fotos de lugares por revisar.</p>
+  </app-vacio>
+} @else {
+  <ul class="cola">
+    @for (i of items(); track i.tipo + i.id) {
+      <li class="tarjeta item" [class.ocupada]="trabajando() === i.id">
+        <div class="cab-item">
+          <div>
+            <b>{{ i.lugarNombre }}</b>
+            <p class="suave chico">{{ i.tipo === 'foto_lugar' ? (i.enResena ? 'Foto de una reseña' : 'Foto suelta') : 'Reseña' }} · {{ i.autorNombre || 'Sin nombre' }} · {{ hora(i.creadoEn) }}</p>
+          </div>
+          <span class="espera">{{ espera(i) }}</span>
+        </div>
+
+        @if (i.tipo === 'resena_lugar') {
+          <p class="estrellas" [attr.aria-label]="i.calificacion + ' de 5 estrellas'">{{ estrellas(i.calificacion) }}</p>
+          @if (i.titulo) { <p class="titulo">{{ i.titulo }}</p> }
+          <p class="texto">{{ i.texto }}</p>
+          @if (i.estado === 'oculta') { <p class="chico suave">Estado: oculta por el filtro automático.</p> }
+        } @else if (i.imagenUrl) {
+          <a [href]="i.imagenUrl" target="_blank" rel="noopener"><img class="foto" [src]="i.imagenUrl" [alt]="'Foto enviada para ' + i.lugarNombre" loading="lazy" /></a>
+        }
+
+        <div class="acciones">
+          @if (i.tipo === 'resena_lugar') {
+            <button type="button" class="mini-b ok" [disabled]="trabajando() !== null" (click)="accion(i, 'publicar')">Publicar</button>
+            @if (i.estado !== 'oculta') { <button type="button" class="mini-b" [disabled]="trabajando() !== null" (click)="accion(i, 'ocultar')">Ocultar</button> }
+            <button type="button" class="mini-b mal" [disabled]="trabajando() !== null" (click)="accion(i, 'rechazar')">Rechazar</button>
+          } @else {
+            <button type="button" class="mini-b ok" [disabled]="trabajando() !== null" (click)="accion(i, 'aprobar')">Aprobar</button>
+            <button type="button" class="mini-b mal" [disabled]="trabajando() !== null" (click)="accion(i, 'rechazar')">Rechazar…</button>
+          }
+        </div>
+
+        @if (rechazando() === i.id) {
+          @if (i.tipo === 'foto_lugar') {
+            <form class="motivo" (ngSubmit)="confirmarRechazo(i)" novalidate>
+              <label [class.error]="errorMotivo()">Motivo del rechazo * <span class="ayuda">(5 a {{ motivoMax }} caracteres)</span>
+                <input name="motivo" autocomplete="off" maxlength="220" [(ngModel)]="motivo" />
+                @if (errorMotivo(); as m) { <span class="msg">{{ m }}</span> }
+              </label>
+              <div class="acciones">
+                <button type="submit" class="mini-b mal" [disabled]="trabajando() !== null">Confirmar rechazo</button>
+                <button type="button" class="mini-b" (click)="rechazando.set(null)">Cancelar</button>
+              </div>
+            </form>
+          } @else {
+            <div class="confirma" role="alert">
+              <span>¿Rechazar esta reseña? No se puede deshacer.</span>
+              <button type="button" class="mini-b mal" [disabled]="trabajando() !== null" (click)="confirmarRechazo(i)">Sí, rechazar</button>
+              <button type="button" class="mini-b" (click)="rechazando.set(null)">Cancelar</button>
+            </div>
+          }
+        }
+        @if (errorItem(); as e) { @if (e.id === i.id) { <p class="aviso" role="alert">{{ e.texto }}</p> } }
+      </li>
+    }
+  </ul>
+  <div class="paginas">
+    <a class="mini-b enlace-b" [class.inactivo]="!hayAnterior()" routerLink="/comunidad/lugares" [queryParams]="consulta({ pagina: nPagina() > 1 ? '' + nPagina() : null })">← Anterior</a>
+    <span class="chico suave">Página {{ nPagina() + 1 }} · {{ total() }} por revisar</span>
+    <a class="mini-b enlace-b" [class.inactivo]="!haySiguiente()" routerLink="/comunidad/lugares" [queryParams]="consulta({ pagina: '' + (nPagina() + 2) })">Siguiente →</a>
+  </div>
+}

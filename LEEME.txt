@@ -1,29 +1,46 @@
-MARCA ANDANZA - SCRIPT DE RENOMBRADO (v3, verificado contra tu repo de GitHub, commit b964a54)
-===========================================================
-No lo pude correr en Windows aqui. Probe las mismas reglas con Python sobre tu repo real (el que subiste hoy):
-cambia 36 archivos, los 8 cambios exactos de nombre en telefono/navegador encajan y despues no queda ningun
-"Travel Oaxaca" con espacio. Lo unico que sigue diciendo traveloaxaca son identificadores tecnicos (a proposito).
+LUGARES DE OAXACA + TIPO "PUEBLO MÁGICO"
+=========================================
+NO compilado ni probado: el SQL solo se validó en sintaxis (parser de PostgreSQL), que las
+claves INEGI existan en V11, slugs únicos y padres de un solo nivel. Falta que lo corra Flyway.
 
-ESTADO DE TU REPO: los iconos, logos y V23 ya estan en GitHub, pero el script NO se habia aplicado:
-los textos siguen diciendo Travel Oaxaca. Solo falta este script y logo-andanza-grande.png.
+QUÉ INCLUYE
+- api/.../V24__lugares_oaxaca.sql: 36 lugares (es/en), todos en estado BORRADOR, 11 marcados
+  "destacado" (Capulálpam, Mazunte, Monte Albán, Mitla, Hierve el Agua, Árbol del Tule,
+  Huatulco, Puerto Escondido, Zipolite, Centro Histórico, Santo Domingo; ajusta en el panel).
+  Es idempotente: si el slug ya existe, no lo duplica.
+  También agrega 'pueblo_magico' a lugar_tipo_check.
+- Nuevo tipo pueblo_magico en: ContenidoDtos (regex), ExplorarServicio, ImportacionServicio,
+  panel/core/contenido.ts, app tipos_lugar.dart + su test, web textos.ts (es/en; además
+  agregué las etiquetas que faltaban de bosque/mirador/cascada/presa) y web grupos.ts
+  (el grupo "descubrir" ahora incluye los tipos nuevos, si no los pueblos no se verían).
 
-Que cambia respecto al script anterior
-- Revisa TODO el codigo de api, app, web, portal y panel (ts, html, scss, dart, java, json, yml, md, txt...),
-  no solo algunas carpetas. Entran tambien los json de web\public\contenido y las plantillas.
-- Atrapa "Travel Oaxaca" aunque tenga salto de linea o &nbsp; en medio, y "TRAVEL OAXACA" en mayusculas.
-- Ya no depende de recordar -Aplicar: muestra la lista y pregunta "Aplicar? (S/N)". Con -SoloVista solo muestra.
-- Al final lista, con archivo y numero de linea, lo que AUN diga "Travel Oaxaca". Si sale algo que si debe
-  cambiar, pegamelo aqui y lo ajusto.
-- Cambia tambien logo-emblema-grande.png -> logo-andanza-grande.png (incluido en este zip).
+LOS 36 LUGARES
+- 6 Pueblos Mágicos: Capulálpam, Huautla, Mazunte, Mitla, Teposcolula, Juquila.
+- 9 zonas arqueológicas INAH abiertas + Cuilápam (ex convento).
+- Naturaleza: Hierve el Agua, Árbol del Tule, Lagunas de Chacahua, La Ventanilla.
+- Playas (con padre/hijo): Bahías de Huatulco (La Entrega, Maguey, Cacaluta, Tangolunda),
+  Puerto Escondido (Zicatela, Carrizalillo), Zipolite, San Agustinillo, Puerto Ángel, Escobilla.
+- Centro Histórico de Oaxaca (Catedral, Santo Domingo, Soledad dentro).
 
-Pasos
-1) Haz commit de lo que tengas.
-2) Copia este zip a la raiz del repo (agrega scripts\renombrar-marca.ps1 y web\public\logo-andanza-grande.png).
-3) Desde la raiz del repo:
-     powershell -ExecutionPolicy Bypass -File scripts\renombrar-marca.ps1
-   Revisa la lista, responde S.
-4) Prueba: ng serve (web, portal y panel) y flutter run (app).
-   Si el navegador sigue mostrando el logo viejo: Ctrl+F5 (cache).
+OJO ANTES DE PUBLICAR
+1. Pueblos Mágicos: la mayoría de fuentes de 2026 dicen 6 en Oaxaca, pero una nota de 2023 dijo
+   que Sectur los sacó de su lista. Confirma contra la lista oficial de Sectur.
+2. Coordenadas APROXIMADAS (ajusta el pin en el panel): Carrizalillo (usa el centro de Puerto
+   Escondido), Zicatela (punto de INEGI), Centro Histórico (centro de la ciudad). Cuilápam,
+   Huatulco y demás playas usan localidades INEGI, que son del poblado, no siempre de la playa.
+3. Los textos son cortos y solo con datos que encontré en fuentes; no hay horarios ni costos
+   (cambian). Revísalos con tu criterio: al ser borrador nada se muestra hasta publicar.
+4. No hay fotos. Sube las de Oaxaca Explora desde el panel.
+5. Falta: mercados, Jalatlaco, Teotitlán del Valle, Coyotepec, Santiago Apoala, Pueblos
+   Mancomunados, Huamelulpan, Cerro de la Campana (me faltaron coordenadas o fuentes fiables).
 
-Nota: web\src\app\core\config.ts tiene PORTAL_PRODUCCION = 'https://portal.traveloaxaca.mx' (dominio provisional).
-El script no lo toca; se cambia cuando decidas el dominio.
+FUENTES: INAH (zonas abiertas, Santo Domingo), UNESCO, Wikipedia (coordenadas y datos de
+Monte Albán, Mitla, Yagul, Dainzú, Lambityeco, Hierve el Agua, Tule, Catedral, Soledad),
+INEGI (catálogo en V11), Heraldo de México / GoPueblos (Pueblos Mágicos), Lonely Planet (Escobilla).
+
+PASOS
+1. Copia las carpetas sobre tu repo (api, panel, app, web).
+2. git add / commit / push (tú).
+3. En el servidor: cd ~/travel-oaxaca && git pull && cd despliegue && ./desplegar.sh
+   (Flyway aplica V24 al arrancar la api).
+4. Panel > Lugares: revisa, corrige, sube fotos y publica.
