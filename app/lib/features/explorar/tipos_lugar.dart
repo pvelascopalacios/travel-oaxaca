@@ -7,6 +7,7 @@ class TipoLugar {
 }
 
 const List<TipoLugar> tiposLugar = [
+  TipoLugar('pueblo_magico', 'Pueblo Mágico', '✨'),
   TipoLugar('arqueologico', 'Arqueológico', '🏛️'),
   TipoLugar('playa', 'Playa', '🏖️'),
   TipoLugar('cascada', 'Cascada', '💧'),

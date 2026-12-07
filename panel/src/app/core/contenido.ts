@@ -230,6 +230,7 @@ export const TIPOS_LUGAR = [
   { clave: 'arqueologico', texto: 'Arqueológico' }, { clave: 'natural', texto: 'Natural' }, { clave: 'cultural', texto: 'Cultural' }, { clave: 'playa', texto: 'Playa' },
   { clave: 'mercado', texto: 'Mercado' }, { clave: 'templo', texto: 'Templo' }, { clave: 'otro', texto: 'Otro' },
   { clave: 'bosque', texto: 'Bosque' }, { clave: 'mirador', texto: 'Mirador' }, { clave: 'cascada', texto: 'Cascada' }, { clave: 'presa', texto: 'Presa' },
+  { clave: 'pueblo_magico', texto: 'Pueblo Mágico' },
 ];
 export const tipoLugarTexto = (t: string): string => TIPOS_LUGAR.find((x) => x.clave === t)?.texto ?? t;
 export const DIAS_SEMANA = [

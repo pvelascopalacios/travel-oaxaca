@@ -14,7 +14,7 @@ void main() {
       expect(etiquetaTipoLugar('  '), isNull);
     });
     test('los 11 tipos del API están', () {
-      expect(tiposLugar.map((t) => t.clave).toSet(), {'arqueologico', 'natural', 'cultural', 'playa', 'mercado', 'templo', 'otro', 'bosque', 'mirador', 'cascada', 'presa'});
+      expect(tiposLugar.map((t) => t.clave).toSet(), {'arqueologico', 'natural', 'cultural', 'playa', 'mercado', 'templo', 'otro', 'bosque', 'mirador', 'cascada', 'presa', 'pueblo_magico'});
     });
   });
 

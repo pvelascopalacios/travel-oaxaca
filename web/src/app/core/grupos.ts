@@ -23,7 +23,7 @@ export const GRUPOS: Grupo[] = [
     titulo: 'grupoDescubrir',
     descripcion: 'descGrupoDescubrir',
     raices: ['tours'],
-    tiposLugar: ['arqueologico', 'natural', 'cultural', 'playa', 'mercado', 'templo', 'otro'],
+    tiposLugar: ['arqueologico', 'natural', 'cultural', 'playa', 'mercado', 'templo', 'otro', 'bosque', 'mirador', 'cascada', 'presa', 'pueblo_magico'],
     incluyeEventos: true,
   },
   {
