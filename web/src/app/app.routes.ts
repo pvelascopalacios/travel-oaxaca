@@ -48,6 +48,7 @@ export const routes: Routes = [
       { path: 'buscar', loadComponent: () => import('./pages/buscar/buscar').then((m) => m.Buscar), },
       { path: 'region/:slug', loadComponent: () => import('./pages/region/region').then((m) => m.Region), },
       { path: 'negocio/:slug', loadComponent: () => import('./pages/negocio/negocio').then((m) => m.Negocio), },
+      { path: 'lugar/:slug/resena', loadComponent: () => import('./pages/resenar-lugar/resenar-lugar').then((m) => m.ResenarLugar), },
       { path: 'negocio/:slug/resena', loadComponent: () => import('./pages/resenar/resenar').then((m) => m.Resenar), },
       { path: 'ingresar', loadComponent: () => import('./pages/ingresar/ingresar').then((m) => m.Ingresar), },
       { path: 'restablecer-clave', loadComponent: () => import('./pages/ingresar/ingresar').then((m) => m.Ingresar), data: { modo: 'restablecer' } },

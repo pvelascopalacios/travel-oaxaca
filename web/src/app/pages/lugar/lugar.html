@@ -12,7 +12,7 @@
       <span>{{ l.nombre }}</span>
     </nav>
 
-    <app-galeria [fotos]="l.fotos" [nombre]="l.nombre" />
+    <app-galeria [fotos]="fotosTodas()" [nombre]="l.nombre" />
 
     <header class="cabecera">
       <p class="eyebrow">{{ i18n.tDinamico('tipo', l.tipo) }}@if (l.municipioNombre) { · {{ l.municipioNombre }} }</p>
@@ -72,6 +72,7 @@
             }
           </section>
         }
+        <app-resenas-lugar class="bloque-com" [slug]="l.slug" [lugarId]="l.id" />
         <app-comentarios class="bloque-com" seccion="lugares" [slug]="l.slug" [objetoId]="l.id" />
       </div>
       @if (pines().length) {

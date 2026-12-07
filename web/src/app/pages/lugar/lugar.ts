@@ -1,15 +1,18 @@
 import { Component, OnInit, RESPONSE_INIT, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { Api } from '../../core/api';
+import { ApiLugares } from '../../core/api-lugares';
 import { comoLlegarUrl, esNoEncontrado, parrafos } from '../../core/ficha';
 import { I18n } from '../../core/i18n';
-import { LugarPublico } from '../../core/modelos';
+import { Foto, LugarPublico } from '../../core/modelos';
 import { Seo } from '../../core/seo';
 import { Comentarios } from '../../shared/comentarios';
 import { Galeria } from '../../shared/galeria';
 import { Guardar } from '../../shared/guardar';
 import { GuardarEnLista } from '../../shared/guardar-en-lista';
 import { Mapa, Pin } from '../../shared/mapa';
+import { ResenasLugar } from '../../shared/resenas-lugar';
 import { NoExiste } from '../../shared/no-existe';
 import { TarjetaLugar } from '../../shared/tarjeta-lugar';
 import { TarjetaNegocio } from '../../shared/tarjeta-negocio';
@@ -22,13 +25,14 @@ interface Dato {
 /** Ficha de un lugar: historia, recomendaciones, datos prácticos, cómo llegar, qué ver y negocios cercanos. */
 @Component({
   selector: 'app-lugar',
-  imports: [Comentarios, RouterLink, Galeria, Guardar, GuardarEnLista, Mapa, NoExiste, TarjetaLugar, TarjetaNegocio],
+  imports: [Comentarios, ResenasLugar, RouterLink, Galeria, Guardar, GuardarEnLista, Mapa, NoExiste, TarjetaLugar, TarjetaNegocio],
   templateUrl: './lugar.html',
   styleUrl: '../ficha.scss',
 })
 export class Lugar implements OnInit {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(Api);
+  private readonly apiLugares = inject(ApiLugares);
   private readonly seo = inject(Seo);
   private readonly ruta = inject(ActivatedRoute);
   private readonly respuesta = inject(RESPONSE_INIT, { optional: true });
@@ -36,6 +40,9 @@ export class Lugar implements OnInit {
   protected readonly l = signal<LugarPublico | null>(null);
   protected readonly noExiste = signal(false);
   protected readonly fallo = signal(false);
+  private readonly visitantes = signal<Foto[]>([]);
+  /** Primero las fotos oficiales y después las de visitantes ya aprobadas, con «Foto de …» como pie. */
+  protected readonly fotosTodas = computed<Foto[]>(() => [...(this.l()?.fotos ?? []), ...this.visitantes()]);
 
   protected readonly pines = computed<Pin[]>(() => {
     const l = this.l();
@@ -62,6 +69,7 @@ export class Lugar implements OnInit {
     this.l.set(null);
     this.noExiste.set(false);
     this.fallo.set(false);
+    this.visitantes.set([]);
     this.api.lugar(slug).subscribe({
       next: (l) => {
         this.l.set(l);
@@ -70,6 +78,9 @@ export class Lugar implements OnInit {
           idiomas: l.seo?.idiomasDisponibles,
         });
         this.seo.jsonLd(l.seo?.jsonLd);
+        this.apiLugares.fotos(l.slug, 1, 12).pipe(catchError(() => of(null))).subscribe((r) => {
+          this.visitantes.set((r?.elementos ?? []).map((f) => ({ url: f.url, pieTexto: this.i18n.tf('fotoDeAutor', { nombre: f.autorNombre ?? '' }).trim(), esPortada: false })));
+        });
       },
       error: (e) => {
         if (esNoEncontrado(e)) {

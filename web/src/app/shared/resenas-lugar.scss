@@ -1,0 +1,5 @@
+.fotos-resena { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.fotos-resena img { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; display: block; }
+.subir-foto { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.subir-foto .nota-foto { margin: 0; font-size: .88rem; color: var(--tinta-suave); }
+.estado-foto { font-size: .9rem; margin: 4px 0 0; }

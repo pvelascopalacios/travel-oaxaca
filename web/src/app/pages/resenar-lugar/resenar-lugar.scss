@@ -1,0 +1,6 @@
+.fotos { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.fotos li { position: relative; width: 104px; }
+.fotos img { width: 104px; height: 104px; object-fit: cover; border-radius: 12px; display: block; }
+.fotos .etiqueta { display: block; margin-top: 4px; font-size: .78rem; color: var(--tinta-suave); }
+.fotos .quitar { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .65); color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.aviso-foto { margin: 0; font-size: .88rem; color: var(--tinta-suave); }
