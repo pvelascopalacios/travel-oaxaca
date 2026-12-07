@@ -6,6 +6,7 @@ import { Shell } from './layout/shell';
 import { Inicio } from './pages/inicio/inicio';
 import { NoEncontrada } from './pages/pronto/no-encontrada';
 import { Pronto } from './pages/pronto/pronto';
+import { Legal } from './pages/legal/legal';
 
 /** Solo entra si el primer segmento es un idioma válido, y lo fija como idioma activo. */
 const idiomaValido: CanMatchFn = (_ruta, segmentos) => {
@@ -63,7 +64,10 @@ export const routes: Routes = [
       { path: 'ruta/:slug', loadComponent: () => import('./pages/ruta/ruta').then((m) => m.Ruta), },
       { path: 'para-negocios', loadComponent: () => import('./pages/para-negocios/para-negocios').then((m) => m.ParaNegocios), },
       { path: 'rutas', loadComponent: () => import('./pages/rutas/rutas').then((m) => m.Rutas), },
-      ...secciones.map((path) => ({ path, component: Pronto })),
+      { path: 'privacidad', component: Legal, data: { doc: 'privacidad' } },
+      { path: 'terminos', component: Legal, data: { doc: 'terminos' } },
+
+      //...secciones.map((path) => ({ path, component: Pronto })),
       { path: '**', component: NoEncontrada },
     ],
   },

@@ -9,13 +9,19 @@ import '../../core/tema.dart';
 import 'modelos.dart';
 import 'repositorio.dart';
 import 'widgets.dart';
+import '../../core/esqueleto.dart';
+import '../../core/busquedas_recientes.dart';
+import 'tipos_lugar.dart';
 
 /// Resultados de búsqueda en un solo listado (negocios, lugares y eventos).
 /// "Ver todos" de una sección abre su lista completa con paginación.
 class BuscarPantalla extends ConsumerStatefulWidget {
-  const BuscarPantalla({super.key, this.inicial = const FiltrosNegocios(), this.vistaInicial = -1});
+  const BuscarPantalla({super.key, this.inicial = const FiltrosNegocios(), this.vistaInicial = -1, this.tipoInicial});
 
   final FiltrosNegocios inicial;
+
+  /// Tipo de lugar con el que abre la lista de lugares (clave del API, ej. "playa").
+  final String? tipoInicial;
 
   /// -1 listado general, 0 negocios, 1 lugares, 2 eventos.
   final int vistaInicial;
@@ -31,6 +37,7 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
 
   late FiltrosNegocios _f;
   late int _vista;
+  String? _tipo; // filtro de tipo de lugar
 
   final List<NegocioTarjeta> _negocios = [];
   final List<LugarTarjeta> _lugares = [];
@@ -51,11 +58,15 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
 
   bool get _directo => widget.vistaInicial != -1;
 
+  /// Sin texto ni filtros en el listado general: se muestran recientes y accesos, no todo el catálogo.
+  bool get _modoInicio => _vista == -1 && !_directo && _f.q.trim().isEmpty && !_f.hayFiltros && _tipo == null;
+
   @override
   void initState() {
     super.initState();
     _f = widget.inicial;
     _vista = widget.vistaInicial;
+    _tipo = widget.tipoInicial;
     _texto.text = _f.q;
     _scroll.addListener(() {
       if (_vista != -1 && _scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _masResultados();
@@ -73,13 +84,23 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
 
   Future<void> _buscar() async {
     final mia = ++_consulta;
+    if (_modoInicio) {
+      setState(() {
+        _negocios.clear();
+        _lugares.clear();
+        _eventos.clear();
+        _cargando = false;
+        _error = null;
+      });
+      return;
+    }
     setState(() {
       _cargando = true;
       _error = null;
     });
     final repo = ref.read(repositorioExplorarProvider);
     try {
-      final r = await Future.wait([repo.negocios(_f), repo.lugares(_f.q), repo.eventos(_f.q)]);
+      final r = await Future.wait([repo.negocios(_f), repo.lugares(_f.q, tipo: _tipo), repo.eventos(_f.q)]);
       if (!mounted || mia != _consulta) return;
       final n = r[0] as Pagina<NegocioTarjeta>;
       final l = r[1] as Pagina<LugarTarjeta>;
@@ -134,7 +155,7 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
           _hayMasE = p.hayMas;
         });
       } else {
-        final p = await repo.lugares(_f.q, pagina: _paginaL + 1);
+        final p = await repo.lugares(_f.q, tipo: _tipo, pagina: _paginaL + 1);
         if (!mounted || mia != _consulta) return;
         setState(() {
           _lugares.addAll(p.elementos);
@@ -157,6 +178,24 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
     });
   }
 
+  /// Abre un resultado; si venía de una búsqueda escrita, la deja en recientes.
+  void _abrir(String ruta) {
+    ref.read(busquedasRecientesProvider.notifier).agregar(_f.q);
+    context.push(ruta);
+  }
+
+  void _cambiarTipo(String? tipo) {
+    _tipo = tipo;
+    _buscar();
+  }
+
+  void _usarReciente(String texto) {
+    _texto.text = texto;
+    _texto.selection = TextSelection.collapsed(offset: texto.length);
+    ref.read(busquedasRecientesProvider.notifier).agregar(texto);
+    _cambiar(_f.copiar(q: texto));
+  }
+
   void _cambiar(FiltrosNegocios nuevo) {
     _f = nuevo;
     _buscar();
@@ -164,7 +203,11 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
 
   void _atras() {
     if (_vista != -1 && !_directo) {
-      setState(() => _vista = -1);
+      setState(() {
+        _vista = -1;
+        _tipo = null;
+      });
+      _buscar();
     } else {
       context.pop();
     }
@@ -217,7 +260,13 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
     return PopScope(
       canPop: _vista == -1 || _directo,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _vista = -1);
+        if (!didPop) {
+          setState(() {
+            _vista = -1;
+            _tipo = null;
+          });
+          _buscar();
+        }
       },
       child: Scaffold(
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -263,6 +312,7 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
                                     },
                                     onSubmitted: (v) {
                                       _espera?.cancel();
+                                      ref.read(busquedasRecientesProvider.notifier).agregar(v);
                                       _cambiar(_f.copiar(q: v));
                                     },
                                     style: const TextStyle(fontWeight: FontWeight.w600),
@@ -323,6 +373,21 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
                       ),
                     ),
                   ],
+                  if (_vista == 1) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 38,
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _Chip(texto: 'Todos', activo: _tipo == null, alTocar: () => _cambiarTipo(null)),
+                          for (final t in tiposLugar)
+                            _Chip(texto: '${t.emoji} ${t.nombre}', activo: _tipo == t.clave, alTocar: () => _cambiarTipo(_tipo == t.clave ? null : t.clave)),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Expanded(child: _cuerpo()),
                 ],
@@ -353,8 +418,9 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
   }
 
   Widget _cuerpo() {
+    if (_modoInicio) return _panelInicio();
     final sinNada = _negocios.isEmpty && _lugares.isEmpty && _eventos.isEmpty;
-    if (_cargando && sinNada) return const Center(child: CircularProgressIndicator());
+    if (_cargando && sinNada) return const EsqLista();
     if (_error != null) {
       return EstadoVacio(icono: Icons.cloud_off_outlined, titulo: 'No pudimos cargar', texto: _error!.general, accion: _buscar);
     }
@@ -371,6 +437,75 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
       return _feed();
     }
     return _listaCompleta();
+  }
+
+  Widget _panelInicio() {
+    final recientes = ref.watch(busquedasRecientesProvider);
+    final categorias = ref.watch(categoriasProvider).valueOrNull ?? const <CategoriaChip>[];
+    final regiones = ref.watch(regionesProvider).valueOrNull ?? const <RegionConteo>[];
+    Widget titulo2(String t, {Widget? accion}) => Padding(
+          padding: const EdgeInsets.only(top: 18, bottom: 8),
+          child: Row(children: [Expanded(child: Text(t, style: titulo(18))), if (accion != null) accion]),
+        );
+    Widget chips(List<Widget> hijos) => Wrap(spacing: 8, runSpacing: 8, children: hijos);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 120),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        if (recientes.isNotEmpty) ...[
+          titulo2(
+            'Búsquedas recientes',
+            accion: TextButton(
+              onPressed: () => ref.read(busquedasRecientesProvider.notifier).borrarTodo(),
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6), minimumSize: const Size(0, 34)),
+              child: const Text('Borrar todo', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+          for (final r in recientes)
+            InkWell(
+              onTap: () => _usarReciente(r),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colores.linea))),
+                child: Row(
+                  children: [
+                    const Icon(Icons.history, size: 20, color: Colores.suave),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(r, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+                    IconButton(
+                      tooltip: 'Quitar',
+                      icon: const Icon(Icons.close, size: 18, color: Colores.suave),
+                      onPressed: () => ref.read(busquedasRecientesProvider.notifier).quitar(r),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+        if (categorias.isNotEmpty) ...[
+          titulo2('Explora por categoría'),
+          chips([for (final c in categorias.take(8)) _Chip(texto: c.nombre, alTocar: () => _cambiar(_f.copiar(categoriaIds: c.ids)))]),
+        ],
+        if (regiones.isNotEmpty) ...[
+          titulo2('Explora por región'),
+          chips([for (final r in regiones) _Chip(texto: r.nombre, alTocar: () => _cambiar(_f.copiar(regionId: r.id)))]),
+        ],
+        titulo2('Lugares para conocer'),
+        chips([
+          for (final t in tiposLugar.take(8))
+            _Chip(
+              texto: '${t.emoji} ${t.nombre}',
+              alTocar: () {
+                setState(() {
+                  _vista = 1;
+                  _tipo = t.clave;
+                });
+                _buscar();
+              },
+            ),
+        ]),
+      ],
+    );
   }
 
   Widget _encabezado(String titulo_, int total, {int? vista}) {
@@ -418,7 +553,7 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
             for (final n in negociosMostrados)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: TarjetaNegocioAncha(negocio: n, alTocar: () => context.push('/negocio/${n.slug}')),
+                child: TarjetaNegocioAncha(negocio: n, alTocar: () => _abrir('/negocio/${n.slug}')),
               ),
           ],
           if (_lugares.isNotEmpty) ...[
@@ -430,7 +565,7 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
                 scrollDirection: Axis.horizontal,
                 itemCount: _lugares.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => TarjetaLugarMini(lugar: _lugares[i], alTocar: () => context.push('/lugar/${_lugares[i].slug}')),
+                itemBuilder: (_, i) => TarjetaLugarMini(lugar: _lugares[i], alTocar: () => _abrir('/lugar/${_lugares[i].slug}')),
               ),
             ),
           ],
@@ -440,7 +575,7 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
             for (final e in _eventos.take(3))
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: TarjetaEventoFila(evento: e, alTocar: () => context.push('/evento/${e.slug}')),
+                child: TarjetaEventoFila(evento: e, alTocar: () => _abrir('/evento/${e.slug}')),
               ),
           ],
         ],
@@ -455,10 +590,12 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
     if (cuenta == 0) {
       return EstadoVacio(
         icono: Icons.search_off,
-        titulo: _vista == 0 ? 'No encontramos negocios' : (_vista == 1 ? 'No encontramos lugares' : 'No hay eventos próximos'),
+        titulo: _vista == 0
+            ? 'No encontramos negocios'
+            : (_vista == 1 ? (_tipo != null ? 'No hay lugares de este tipo todavía' : 'No encontramos lugares') : 'No hay eventos próximos'),
         texto: 'Prueba con otra palabra o quita algún filtro.',
-        accion: _f.hayFiltros ? () => _cambiar(const FiltrosNegocios().copiar(q: _f.q)) : null,
-        textoAccion: 'Quitar filtros',
+        accion: _vista == 1 && _tipo != null ? () => _cambiarTipo(null) : (_f.hayFiltros ? () => _cambiar(const FiltrosNegocios().copiar(q: _f.q)) : null),
+        textoAccion: _vista == 1 && _tipo != null ? 'Quitar filtro' : 'Quitar filtros',
       );
     }
     return RefreshIndicator(
@@ -478,13 +615,13 @@ class _BuscarPantallaState extends ConsumerState<BuscarPantalla> {
           Widget tarjeta;
           if (_vista == 0) {
             final n = _negocios[k];
-            tarjeta = TarjetaNegocioAncha(negocio: n, alTocar: () => context.push('/negocio/${n.slug}'));
+            tarjeta = TarjetaNegocioAncha(negocio: n, alTocar: () => _abrir('/negocio/${n.slug}'));
           } else if (_vista == 1) {
             final l = _lugares[k];
-            tarjeta = TarjetaLugarFila(lugar: l, alTocar: () => context.push('/lugar/${l.slug}'));
+            tarjeta = TarjetaLugarFila(lugar: l, alTocar: () => _abrir('/lugar/${l.slug}'));
           } else {
             final e = _eventos[k];
-            tarjeta = TarjetaEventoFila(evento: e, alTocar: () => context.push('/evento/${e.slug}'));
+            tarjeta = TarjetaEventoFila(evento: e, alTocar: () => _abrir('/evento/${e.slug}'));
           }
           return Padding(padding: const EdgeInsets.only(bottom: 12), child: tarjeta);
         },

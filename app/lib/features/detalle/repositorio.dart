@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,6 +74,26 @@ class RepositorioDetalle {
     required String texto,
     DateTime? fechaVisita,
   }) async {
+    final r = await guardarResenaConId(
+      negocioId: negocioId,
+      resenaId: resenaId,
+      calificacion: calificacion,
+      titulo: titulo,
+      texto: texto,
+      fechaVisita: fechaVisita,
+    );
+    return r.mensaje;
+  }
+
+  /// Igual que [guardarResena], pero devuelve también el id de la reseña (hace falta para agregarle fotos).
+  Future<({String id, String mensaje})> guardarResenaConId({
+    required String negocioId,
+    String? resenaId,
+    required int calificacion,
+    String? titulo,
+    required String texto,
+    DateTime? fechaVisita,
+  }) async {
     final cuerpo = <String, dynamic>{
       'calificacion': calificacion,
       'titulo': (titulo ?? '').trim().isEmpty ? null : titulo!.trim(),
@@ -86,7 +108,67 @@ class RepositorioDetalle {
     if (!api.ok) {
       throw ErrorApi(api.mensajes.isNotEmpty ? api.mensajes.first : 'No pudimos guardar tu reseña.', campos: api.errores);
     }
-    return api.mensajes.isNotEmpty ? api.mensajes.first : 'Listo, guardamos tu reseña.';
+    final id = api.datos is Map ? (api.datos as Map)['id']?.toString() : null;
+    return (
+      id: (id == null || id.isEmpty) ? (resenaId ?? '') : id,
+      mensaje: api.mensajes.isNotEmpty ? api.mensajes.first : 'Listo, guardamos tu reseña.',
+    );
+  }
+
+  /// Sube una foto a una reseña propia: pide la URL firmada, la sube directo al almacén, la confirma y la liga.
+  /// Devuelve el id de la foto. [alProgreso] recibe de 0 a 1 mientras sube.
+  Future<String> subirFotoResena({
+    required String resenaId,
+    required Uint8List bytes,
+    required String mime,
+    void Function(double)? alProgreso,
+  }) async {
+    final pedido = await _dio.post('/mi/medios/subida', data: {'mime': mime, 'bytes': bytes.length});
+    final api = ApiRespuesta.desdeJson(pedido.data);
+    if (!api.ok || api.datos is! Map) {
+      throw ErrorApi(api.mensajes.isNotEmpty ? api.mensajes.first : 'No pudimos preparar la subida de la foto.', campos: api.errores);
+    }
+    final d = Map<String, dynamic>.from(api.datos as Map);
+    final medioId = (d['medioId'] ?? '').toString();
+    final url = (d['urlSubida'] ?? '').toString();
+    final encabezados = <String, dynamic>{
+      if (d['encabezados'] is Map) ...Map<String, dynamic>.from(d['encabezados'] as Map),
+    };
+    if (medioId.isEmpty || url.isEmpty) throw const ErrorApi('No pudimos preparar la subida de la foto.');
+
+    // La URL firmada va a otro servidor (el almacén): sin el token de la app ni la dirección base.
+    try {
+      await Dio().put(
+        url,
+        data: Stream<List<int>>.fromIterable([bytes]),
+        options: Options(
+          headers: {...encabezados, Headers.contentLengthHeader: bytes.length},
+          contentType: (encabezados['Content-Type'] ?? encabezados['content-type'] ?? mime).toString(),
+          responseType: ResponseType.plain,
+          sendTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+        onSendProgress: (enviado, total) {
+          if (alProgreso != null && total > 0) alProgreso(enviado / total);
+        },
+      );
+    } on DioException {
+      throw const ErrorApi('No pudimos subir la foto. Revisa tu internet e inténtalo de nuevo.');
+    }
+
+    final confirmada = ApiRespuesta.desdeJson((await _dio.post('/mi/medios/$medioId/confirmar')).data);
+    if (!confirmada.ok) {
+      throw ErrorApi(confirmada.mensajes.isNotEmpty ? confirmada.mensajes.first : 'No pudimos confirmar la foto.');
+    }
+    final ligada = ApiRespuesta.desdeJson((await _dio.post('/mi/resenas/$resenaId/fotos', data: {'medioId': medioId})).data);
+    if (!ligada.ok) {
+      throw ErrorApi(ligada.mensajes.isNotEmpty ? ligada.mensajes.first : 'No pudimos agregar la foto a tu reseña.');
+    }
+    return medioId;
+  }
+
+  Future<void> quitarFotoResena(String resenaId, String medioId) async {
+    await _dio.delete('/mi/resenas/$resenaId/fotos/$medioId');
   }
 
   Future<void> borrarResena(String resenaId) async {

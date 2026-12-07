@@ -1,0 +1,5 @@
+Portal – Ingresar rediseñado (NO compilado aquí; compila con ng build antes de probar)
+Reemplaza: portal/src/app/pages/ingresar/ingresar.html, .ts, .scss
+Sin cambios en API ni core. Prueba: ingresar (error de clave), crear cuenta (requisitos y términos), olvidé mi contraseña (pantalla "Revisa tu correo"), enlace de restablecer y de verificar correo.
+Nota: el mínimo de 10 caracteres es una constante en ingresar.ts (CLAVE_MINIMA); el API no lo expone. Si cambias seguridad.clave-longitud-minima en application.yml, cambia también esa constante.
+Usa variables --sierra y --ocre si existen en tu tema; si no, usa los valores de respaldo.

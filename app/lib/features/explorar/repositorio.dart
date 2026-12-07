@@ -40,9 +40,10 @@ class RepositorioExplorar {
     return Pagina.desdeJson(d, NegocioTarjeta.desdeJson).elementos;
   }
 
-  Future<Pagina<LugarTarjeta>> lugares(String q, {int pagina = 0, int tamano = 12}) async {
+  Future<Pagina<LugarTarjeta>> lugares(String q, {String? tipo, int pagina = 0, int tamano = 12}) async {
     final d = await _leer('/publico/lugares', {
       if (q.trim().isNotEmpty) 'q': q.trim(),
+      if (tipo != null && tipo.isNotEmpty) 'tipo': tipo,
       'pagina': pagina,
       'tamano': tamano,
     });

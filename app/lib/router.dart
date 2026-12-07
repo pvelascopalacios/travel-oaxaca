@@ -37,7 +37,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           key: ValueKey(s.uri.toString() + (s.extra?.hashCode.toString() ?? '')),
           vistaInicial: s.uri.queryParameters['tab'] == 'eventos'
               ? 2
-              : (s.extra is FiltrosNegocios && (s.extra as FiltrosNegocios).hayFiltros ? 0 : -1),
+              : (s.uri.queryParameters['tab'] == 'lugares'
+                  ? 1
+                  : (s.extra is FiltrosNegocios && (s.extra as FiltrosNegocios).hayFiltros ? 0 : -1)),
+          tipoInicial: s.uri.queryParameters['tipo'],
           inicial: s.extra is FiltrosNegocios ? s.extra as FiltrosNegocios : FiltrosNegocios(q: s.uri.queryParameters['q'] ?? ''),
         ),
       ),

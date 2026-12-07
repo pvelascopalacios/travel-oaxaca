@@ -1,6 +1,24 @@
 @use '../comun';
-.miembro { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 12px; border: 1px solid var(--linea); border-radius: 12px; &.ocupada { opacity: 0.6; } .confirma { grid-column: 1 / -1; } }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--azul); color: var(--laguna); display: grid; place-items: center; font: 700 0.9rem var(--fuente-titulo); }
+.miembros { gap: 10px; }
+.miembro {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 14px; border: 1px solid var(--linea); border-radius: 14px; background: var(--papel);
+  &.ocupada { opacity: 0.6; }
+  &.invitada { border-style: dashed; background: var(--azul-suave, #eef6f7); }
+  .confirma { grid-column: 1 / -1; }
+}
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--cantera); color: var(--tinta); display: grid; place-items: center; font: 700 0.95rem var(--fuente-titulo); }
 .datos { min-width: 0; display: grid; gap: 2px; strong, span { overflow-wrap: anywhere; } }
-.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-@media (max-width: 480px) { .miembro { grid-template-columns: auto minmax(0, 1fr); .mini-b { grid-column: 1 / -1; } } }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.etiqueta.tu { background: var(--grana); color: #fff; border-color: var(--grana); }
+
+.solo { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 16px; border-radius: 14px; background: var(--aviso); svg { width: 40px; height: 40px; fill: none; stroke: var(--grana); stroke-width: 1.6; stroke-linecap: round; } }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rol { padding: 14px; border-radius: 14px; background: var(--cantera); h3 { margin: 0 0 6px; font: 700 1rem var(--fuente-titulo); }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.9rem; }
+  li::before { content: '✓ '; color: var(--sierra); font-weight: 700; }
+  li.no { color: var(--suave); &::before { content: '— '; color: var(--suave); } }
+}
+.con-boton { display: flex; flex-wrap: wrap; gap: 10px; input { flex: 1; min-width: 200px; } }
+
+@media (max-width: 560px) { .miembro { grid-template-columns: auto minmax(0, 1fr); .mini-b { grid-column: 1 / -1; justify-self: start; } } }

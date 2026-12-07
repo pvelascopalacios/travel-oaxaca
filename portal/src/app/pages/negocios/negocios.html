@@ -28,37 +28,66 @@
 }
 
 @if (abierto()) {
-  <form class="registrar tarjeta" (ngSubmit)="crear()" novalidate aria-label="Registrar un negocio">
-    <h2>Registrar un negocio</h2>
-    <div class="campos">
-      <label [class.error]="campo('nombreComercial')">Nombre del negocio
-        <input type="text" name="nombre" maxlength="150" required autocomplete="off" [(ngModel)]="nombre" />
+  <div class="registrar-capa">
+    <form class="registrar tarjeta" (ngSubmit)="crear()" novalidate aria-label="Registrar un negocio">
+      <h2>Registrar un negocio</h2>
+      <p class="suave chico">Tres datos y tu ficha queda lista para completar.</p>
+
+      <div class="campo" [class.error]="campo('nombreComercial')">
+        <label class="et" for="reg-nombre">Nombre comercial <small class="suave">{{ nombre.length }}/80</small></label>
+        <input id="reg-nombre" type="text" name="nombre" maxlength="80" required autocomplete="off" placeholder="Ej. Hotel Casa del Tule" [ngModel]="nombre" (ngModelChange)="cambiaNombre($event)" />
         @if (campo('nombreComercial'); as m) { <span class="msg">{{ m }}</span> }
-      </label>
-      <label [class.error]="campo('categoriaId')">Categoría
-        <select name="categoria" required [(ngModel)]="categoriaId">
-          <option value="" disabled>Elige una categoría</option>
-          @for (c of categorias(); track c.id) { <option [value]="c.id">{{ c.etiqueta }}</option> }
-        </select>
+      </div>
+
+      <div class="campo" [class.error]="campo('categoriaId')">
+        <div class="et" id="reg-tipo">¿Qué tipo de negocio es?</div>
+        <div class="raices" role="group" aria-labelledby="reg-tipo">
+          @for (c of arbol(); track c.id) {
+            <button type="button" class="raiz" [attr.aria-pressed]="raizId() === c.id" (click)="elegirRaiz(c)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icono(c.clave)" /></svg>
+              <b>{{ c.nombre }}</b>
+            </button>
+          }
+        </div>
+        @if (raizActual()?.hijas?.length) {
+          <div class="hijas" [class.falta]="campo('categoriaId')" role="group" aria-label="Opciones de {{ raizActual()!.nombre }}">
+            @for (h of raizActual()!.hijas; track h.id) {
+              <button type="button" class="chip" [attr.aria-pressed]="categoriaId === h.id" (click)="elegirCategoria(h)">{{ h.nombre }}</button>
+            }
+          </div>
+        }
         @if (campo('categoriaId'); as m) { <span class="msg">{{ m }}</span> }
-      </label>
-      <label [class.error]="campo('municipioId')">Municipio
-        <input type="search" name="filtro" placeholder="Escribe para buscar tu municipio" autocomplete="off" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" />
-        <select name="municipio" required [(ngModel)]="municipioId" [attr.size]="filtro().trim() ? 4 : null">
-          <option value="" disabled>Elige el municipio</option>
-          @for (m of municipiosVisibles(); track m.id) { <option [value]="m.id">{{ m.nombre }}</option> }
-        </select>
-        @if (campo('municipioId'); as m) { <span class="msg">{{ m }}</span> }
-      </label>
-    </div>
-    @if (catalogoFallo()) { <p class="aviso" role="alert">No pudimos cargar las categorías o los municipios. Recarga la página.</p> }
-    @if (error().general; as g) { <p class="aviso" role="alert">{{ g }}</p> }
-    <div class="acciones">
-      <button type="submit" class="boton" [disabled]="enviando()">Crear en borrador</button>
-      <button type="button" class="boton secundario" (click)="cancelar()">Cancelar</button>
-    </div>
-    <p class="suave chico">Nace como borrador: no se ve en el sitio hasta que lo envíes a revisión y el equipo lo apruebe.</p>
-  </form>
+      </div>
+
+      <app-selector-municipio inputId="reg-mun" [municipios]="municipios()" [valor]="municipioId" [error]="campo('municipioId')" (cambio)="alElegirMunicipio($event)" />
+
+      @if (catalogoFallo()) { <p class="aviso" role="alert">No pudimos cargar las categorías o los municipios. Recarga la página.</p> }
+      @if (error().general; as g) { <p class="aviso" role="alert">{{ g }}</p> }
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">Crear en borrador</button>
+        <button type="button" class="boton secundario" (click)="cancelar()">Cancelar</button>
+      </div>
+      <p class="suave chico">Nace como borrador: no se ve en el sitio hasta que lo envíes a revisión y el equipo lo apruebe.</p>
+    </form>
+
+    <aside class="previa" aria-label="Vista previa de tu ficha">
+      <h3 class="ey">Así empezará tu ficha</h3>
+      <div class="ficha">
+        <div class="foto"><span>Aquí irá tu portada</span></div>
+        <div class="ficha-cuerpo">
+          <h4>@if (vistaPrevia().nombre) { {{ vistaPrevia().nombre }} } @else { <span class="suave vacio-txt">Nombre de tu negocio</span> }</h4>
+          <div class="suave chico">{{ vistaPrevia().categoria || 'Tipo de negocio' }} · {{ vistaPrevia().municipio || 'Municipio' }}</div>
+          <span class="insignia">Borrador</span>
+          <ul class="pasos">
+            <li><i [class.h]="vistaPrevia().nombre"></i>Nombre</li>
+            <li><i [class.h]="vistaPrevia().categoria"></i>Tipo de negocio</li>
+            <li><i [class.h]="vistaPrevia().municipio"></i>Municipio</li>
+            <li><i></i>Fotos, horarios y contacto (siguiente paso)</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
 }
 
 @if (lista() === null) {

@@ -7,7 +7,8 @@ import { Api } from '../core/api';
 import { Pendientes } from '../core/pendientes';
 import { rolPrincipal, rolTexto, tieneAlgunRol } from '../core/panel';
 import { Sesion } from '../core/sesion';
-import { COLORES_GRUPO, Comando, filtrarComandos } from '../core/ui';
+import { ICONOS, iconoDeRuta } from '../core/iconos';
+import { COLORES_GRUPO, Comando, filtrarComandos, iniciales } from '../core/ui';
 import { AvisosFlotantes } from '../shared/avisos';
 
 interface Enlace {
@@ -31,24 +32,9 @@ interface Pestana {
   contador?: number | null;
 }
 
-/** Trazos de los íconos (viewBox 24). Todos se dibujan con contorno, sin relleno. */
-const ICONOS: Record<string, string> = {
-  hoy: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
-  revision: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',
-  comunidad: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
-  ventas: 'M3 17l6-6 4 4 8-8M15 7h6v6',
-  negocios: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6',
-  contenido: 'M4 4h16v16H4zM4 9h16M9 9v11',
-  resultados: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-  admin: 'M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z',
-  buscar: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20 20l-3.5-3.5',
-  mas: 'M5 12h.01M12 12h.01M19 12h.01',
-  flecha: 'M9 6l6 6-6 6',
-};
-
 const LLAVE_MENU = 'to_panel_menu';
 
-/** Marco del panel: menú lateral con áreas que se abren y cierran, «Ir a…» (Ctrl K) y barra inferior en el celular. */
+/** Marco del panel: menú lateral por secciones, barra superior con migas, «Ir a…» (Ctrl K) y barra inferior en el celular. */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, NgTemplateOutlet, AvisosFlotantes],
@@ -163,6 +149,22 @@ export class Shell implements OnInit {
   }
 
   protected readonly icono = (clave: string): string => ICONOS[clave] ?? ICONOS['hoy'];
+  /** Ícono de cada página del menú; si no tiene propio, usa el del área. */
+  protected readonly iconoEnlace = (g: Grupo, e: Enlace): string => iconoDeRuta(e.ruta, g.clave);
+  protected readonly iniciales = computed(() => iniciales(this.sesion.usuario()?.nombre));
+
+  /** «Trabajo» / «Negocios»: dónde estás, para la barra superior. */
+  protected readonly migas = computed<{ area: string; pagina: string }>(() => {
+    if (this.ruta().startsWith('/hoy')) return { area: '', pagina: 'Hoy' };
+    for (const g of this.grupos()) {
+      const e = g.enlaces.find((x) => this.esActivo(x));
+      if (e) return { area: g.titulo, pagina: e.texto };
+    }
+    return { area: '', pagina: '' };
+  });
+
+  /** Lo que espera atención en total: el punto de la campana. */
+  protected readonly hayPendientes = computed(() => this.grupos().some((g) => this.contadorGrupo(g) > 0));
   protected readonly color = (clave: string) => COLORES_GRUPO[clave] ?? COLORES_GRUPO['admin'];
 
   // ---------------- barra inferior del celular ----------------

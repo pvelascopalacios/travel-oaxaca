@@ -2,9 +2,10 @@ import { Component, DestroyRef, afterNextRender, computed, inject, signal } from
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { Idioma, IDIOMAS } from '../core/config';
+import { APP_ANDROID_URL, CONTACTO_PUBLICO, Idioma, IDIOMAS, PORTAL_URL, REDES_PUBLICAS } from '../core/config';
 import { GRUPOS } from '../core/grupos';
 import { I18n } from '../core/i18n';
+import { enlacePortal } from '../core/planes';
 import { Sesion } from '../core/sesion';
 import { Buscador } from '../shared/buscador';
 
@@ -21,6 +22,21 @@ export class Shell {
   private readonly router = inject(Router);
   protected readonly grupos = GRUPOS;
   protected readonly idiomas = IDIOMAS;
+
+  /** Pie: redes con dirección, contacto, app y año. Lo que esté vacío en config.ts no se muestra. */
+  private readonly portal = inject(PORTAL_URL);
+  protected readonly redes = REDES_PUBLICAS.filter((r) => r.url);
+  protected readonly contacto = CONTACTO_PUBLICO;
+  protected readonly urlAndroid = APP_ANDROID_URL;
+  protected readonly registroNegocio = enlacePortal(this.portal, 'registro');
+  protected readonly ingresoNegocio = enlacePortal(this.portal, 'ingreso');
+  protected readonly anio = new Date().getFullYear();
+
+  /** Columna abierta del pie en celular (acordeón); en ancho siempre se ven todas. */
+  protected readonly abierta = signal<'explorar' | 'paraTi' | 'negocios' | null>(null);
+  protected alternar(c: 'explorar' | 'paraTi' | 'negocios'): void {
+    this.abierta.update((a) => (a === c ? null : c));
+  }
 
   /** En el inicio el encabezado nace limpio y, al bajar, muestra el buscador y los grupos. */
   protected readonly bajado = signal(false);
@@ -54,4 +70,6 @@ export class Shell {
 
   /** Buscador y grupos visibles en el encabezado: siempre, salvo arriba del todo en el inicio. */
   protected readonly menusVisibles = computed(() => !this.esInicio() || this.bajado());
+
+
 }

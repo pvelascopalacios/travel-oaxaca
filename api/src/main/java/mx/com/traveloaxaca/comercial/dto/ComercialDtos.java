@@ -82,9 +82,16 @@ public final class ComercialDtos {
     public record UsoPlanDto(int fotos, int limiteFotos, int ofertas, int limiteOfertas) {
     }
 
-    /** Lo que ve el dueño en "Mi plan". */
+    /** Modo lanzamiento: activo hoy y, si hay, hasta qué día (inclusive). */
+    public record LanzamientoDto(boolean activo, LocalDate hasta) {
+    }
+
+    /**
+     * Lo que ve el dueño en "Mi plan". La clave y el nombre de [plan] son los del plan registrado; los permisos y
+     * límites son los vigentes (con el modo lanzamiento pueden ser los de Pro).
+     */
     public record PlanNegocioDto(PlanDto plan, SuscripcionDto suscripcion, UsoPlanDto uso, boolean enGracia,
-                                 Integer diasRestantes, boolean gratuito) {
+                                 Integer diasRestantes, boolean gratuito, LanzamientoDto lanzamiento) {
     }
 
     public record ActivarSuscripcionDto(

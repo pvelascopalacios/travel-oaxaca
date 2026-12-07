@@ -12,6 +12,9 @@ import '../resenas/escribir_resena_pantalla.dart';
 import 'modelos.dart';
 import 'repositorio.dart';
 import 'widgets.dart';
+import '../../core/esqueleto.dart';
+import '../../core/mapa_ubicacion.dart';
+import '../resenas/fotos_resena.dart';
 
 class FichaNegocioPantalla extends ConsumerWidget {
   const FichaNegocioPantalla({super.key, required this.slug});
@@ -386,30 +389,36 @@ class _TarjetaUbicacion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final puede = sucursal.tieneCoordenadas;
-    return GestureDetector(
-      onTap: puede ? () => Enlaces.comoLlegar(context, sucursal.latitud!, sucursal.longitud!) : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 120,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(colors: [Color(0xFFE7DCC3), Color(0xFFCFE0D6)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+    final dir = [sucursal.direccion, sucursal.referencia].whereType<String>().where((e) => e.isNotEmpty).join(' · ');
+    void ir() => Enlaces.comoLlegar(context, sucursal.latitud!, sucursal.longitud!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (puede) MapaUbicacion(latitud: sucursal.latitud!, longitud: sucursal.longitud!, alTocar: ir),
+        if (dir.isNotEmpty || puede)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              children: [
+                Expanded(child: Text(dir, style: const TextStyle(fontSize: 13, color: Colores.suave, height: 1.35))),
+                if (puede) ...[
+                  const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    onPressed: ir,
+                    icon: const Icon(Icons.directions_outlined, size: 18),
+                    label: const Text('Cómo llegar'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colores.grana,
+                      side: const BorderSide(color: Colores.grana, width: 1.5),
+                      minimumSize: const Size(0, 40),
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            child: const Center(child: Icon(Icons.place, size: 38, color: Colores.grana)),
           ),
-          if ((sucursal.direccion ?? '').isNotEmpty || (sucursal.referencia ?? '').isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                [sucursal.direccion, sucursal.referencia].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
-                style: const TextStyle(fontSize: 13, color: Colores.suave, height: 1.35),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -479,7 +488,7 @@ class _Resenas extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         datos.when(
-          loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2.5))),
+          loading: () => const Column(children: [Esqueleto(alto: 90, radio: 20), SizedBox(height: 10), Esqueleto(alto: 70, radio: 20)]),
           error: (_, __) => const Text('No pudimos cargar las reseñas.', style: TextStyle(color: Colores.suave)),
           data: (r) {
             if (r.total == 0) {
@@ -552,6 +561,7 @@ class _Resenas extends ConsumerWidget {
                           const SizedBox(height: 4),
                           Text(x.texto!, style: const TextStyle(fontSize: 13.5, height: 1.45)),
                         ],
+                        MiniaturasResena(urls: [for (final f in x.fotos) if (f.moderacion == 'aprobado') f.url]),
                         if ((x.respuesta ?? '').isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Container(

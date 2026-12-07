@@ -207,6 +207,7 @@ export function diferencias(a: Pick<Auditoria, 'antes' | 'despues'>): Diferencia
 
 export const GRUPOS_CONFIG = [
   { clave: 'comunidad', texto: 'Comunidad', claves: ['resena_editable_dias', 'comentario_editable_minutos', 'reportes_para_ocultar', 'comentarios_max_por_hora', 'reportes_max_por_hora', 'resenas_min_para_promedio', 'listas_max_por_usuario', 'fotos_max_resena'] },
+  { clave: 'lanzamiento', texto: 'Lanzamiento', claves: ['modo_lanzamiento', 'modo_lanzamiento_fin'] },
   { clave: 'comercial', texto: 'Planes y cobros', claves: ['dias_gracia', 'estadisticas_gratis_dias', 'fotos_minimas_publicar'] },
   { clave: 'avisos', texto: 'Avisos a negocios', claves: ['aviso_vencimiento_dias_1', 'aviso_vencimiento_dias_2', 'aviso_patrocinio_dias'] },
   { clave: 'apps', texto: 'Apps y anuncios', claves: ['anuncios_terceros_activos', 'umbral_usuarios_para_anuncios', 'reservas_activas'] },
@@ -215,7 +216,7 @@ export const GRUPOS_CONFIG = [
 export function grupoConfig(clave: string): string {
   return GRUPOS_CONFIG.find((g) => g.claves.includes(clave))?.clave ?? 'otros';
 }
-export const SENSIBLES = ['anuncios_terceros_activos', 'reservas_activas', 'version_terminos', 'version_privacidad'];
+export const SENSIBLES = ['modo_lanzamiento', 'anuncios_terceros_activos', 'reservas_activas', 'version_terminos', 'version_privacidad'];
 export const esSensible = (clave: string): boolean => SENSIBLES.includes(clave);
 
 export function agruparConfig(l: Configuracion[]): { clave: string; texto: string; items: Configuracion[] }[] {

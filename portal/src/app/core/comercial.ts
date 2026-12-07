@@ -229,6 +229,12 @@ export function contactoEnlace(valor: string | null | undefined): { texto: strin
   return { texto: v, href: null };
 }
 
+/** Si el contacto es un WhatsApp, deja el mensaje escrito; con cualquier otro enlace no se puede, y va igual. */
+export function enlaceConMensaje(href: string | null | undefined, mensaje: string): string | null {
+  if (!href) return null;
+  return href.startsWith('https://wa.me/') ? `${href}?text=${encodeURIComponent(mensaje)}` : href;
+}
+
 // ---------------- equipo ----------------
 
 export const rolMiembroTexto = (r: string): string => (r === 'propietario' ? 'Propietario' : r === 'colaborador' ? 'Colaborador' : r);

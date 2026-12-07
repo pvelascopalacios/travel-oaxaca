@@ -40,20 +40,124 @@
 </main>
 
 <footer class="pie">
-  <div class="contenedor columnas">
-    <div class="bloque-marca">
-      <img src="logo-emblema.png" width="56" height="56" alt="" />
-      <div>
-      <p class="marca-pie">{{ i18n.t('marca') }}</p>
-      <p class="suave">{{ i18n.t('pieTexto') }}</p>
+  <div class="greca" aria-hidden="true"></div>
+
+  <div class="pie-cuerpo">
+    <div class="col-marca">
+      <div class="marca-fila">
+        <img src="logo-emblema.png" width="52" height="52" alt="" />
+        <span class="marca-pie">{{ i18n.t('marca') }}</span>
       </div>
+      <p class="frase">{{ i18n.t('pieTexto') }}</p>
+
+      @if (redes.length) {
+        <ul class="redes" [attr.aria-label]="i18n.t('pieSiguenos')">
+          @for (r of redes; track r.clave) {
+            <li>
+              <a [href]="r.url" target="_blank" rel="noopener" [attr.aria-label]="r.etiqueta">
+                @switch (r.clave) {
+                  @case ('facebook') {
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.5-3.2h-3.2V7.9c0-.9.4-1.7 1.8-1.7h1.5V3.4S15.5 3.2 14.3 3.2c-2.6 0-4.1 1.5-4.1 4.2v2.4H7.5V13h2.7v8z"/></svg>
+                  }
+                  @case ('instagram') {
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.2 5.5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM7.6 3h8.8A4.6 4.6 0 0 1 21 7.6v8.8a4.6 4.6 0 0 1-4.6 4.6H7.6A4.6 4.6 0 0 1 3 16.4V7.6A4.6 4.6 0 0 1 7.6 3zm0 1.8A2.8 2.8 0 0 0 4.8 7.6v8.8a2.8 2.8 0 0 0 2.8 2.8h8.8a2.8 2.8 0 0 0 2.8-2.8V7.6a2.8 2.8 0 0 0-2.8-2.8z"/></svg>
+                  }
+                  @case ('tiktok') {
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3h-2.7v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.9a5.4 5.4 0 1 0 4.5 5.3V9a6.8 6.8 0 0 0 4 1.3V7.6A4.1 4.1 0 0 1 16.6 3z"/></svg>
+                  }
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      }
     </div>
-    <ul>
-      <li><a [routerLink]="['/', i18n.lang(), 'para-negocios']">{{ i18n.t('pieNegocios') }}</a></li>
+
+    <nav class="col" [class.abierta]="abierta() === 'explorar'" [attr.aria-label]="i18n.t('pieExplorar')">
+      <button type="button" class="col-titulo" [attr.aria-expanded]="abierta() === 'explorar'" (click)="alternar('explorar')">{{ i18n.t('pieExplorar') }}</button>
+      <ul>
+        <li><a [routerLink]="['/', i18n.lang(), 'descubrir']">{{ i18n.t('grupoDescubrir') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'lugares']">{{ i18n.t('pieLugares') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'rutas']">{{ i18n.t('pieRutas') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'eventos']">{{ i18n.t('pieEventos') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'dormir']">{{ i18n.t('grupoDormir') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'comer-y-beber']">{{ i18n.t('grupoComer') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'artesanias']">{{ i18n.t('grupoCompras') }}</a></li>
+      </ul>
+    </nav>
+
+    <nav class="col" [class.abierta]="abierta() === 'paraTi'" [attr.aria-label]="i18n.t('pieParaTi')">
+      <button type="button" class="col-titulo" [attr.aria-expanded]="abierta() === 'paraTi'" (click)="alternar('paraTi')">{{ i18n.t('pieParaTi') }}</button>
+      <ul>
+        <li><a [routerLink]="['/', i18n.lang(), 'buscar']">{{ i18n.t('buscar') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'guardados']">{{ i18n.t('guardados') }}</a></li>
+        @if (sesion.autenticado()) {
+          <li><a [routerLink]="['/', i18n.lang(), 'listas']">{{ i18n.t('listasTitulo') }}</a></li>
+          <li><a [routerLink]="['/', i18n.lang(), 'mis-resenas']">{{ i18n.t('misResenasTitulo') }}</a></li>
+          <li><a [routerLink]="['/', i18n.lang(), 'perfil']">{{ i18n.t('cuenta') }}</a></li>
+        } @else {
+          <li><a [routerLink]="['/', i18n.lang(), 'ingresar']">{{ i18n.t('iniciarSesion') }}</a></li>
+          <li><a [routerLink]="['/', i18n.lang(), 'ingresar']" [queryParams]="{ modo: 'registro' }">{{ i18n.t('crearCuenta') }}</a></li>
+        }
+      </ul>
+    </nav>
+
+    <nav class="col" [class.abierta]="abierta() === 'negocios'" [attr.aria-label]="i18n.t('paraNegocios')">
+      <button type="button" class="col-titulo" [attr.aria-expanded]="abierta() === 'negocios'" (click)="alternar('negocios')">{{ i18n.t('paraNegocios') }}</button>
+      <ul>
+        <li><a [routerLink]="['/', i18n.lang(), 'para-negocios']">{{ i18n.t('pieComoFunciona') }}</a></li>
+        <li><a [routerLink]="['/', i18n.lang(), 'para-negocios']" fragment="planes">{{ i18n.t('piePlanes') }}</a></li>
+        <li><a [href]="registroNegocio">{{ i18n.t('pieNegocios') }}</a></li>
+        <li><a [href]="ingresoNegocio">{{ i18n.t('pieEntrarPortal') }}</a></li>
+      </ul>
+    </nav>
+
+    <div class="col-app">
+      <h3 class="col-titulo-fijo">{{ i18n.t('pieAppTitulo') }}</h3>
+      <div class="app">
+        <p>{{ i18n.t('pieAppTexto') }}</p>
+        @if (urlAndroid) {
+          <a class="gplay" [href]="urlAndroid" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8.9.5l15.5-9.2c.4-.2.4-.8 0-1L4.9 2.3c-.4-.3-.9 0-.9.5z"/></svg>
+            <span><small>{{ i18n.t('pieDisponible') }}</small><strong>Google Play</strong></span>
+          </a>
+        } @else {
+          <div class="gplay inactivo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8.9.5l15.5-9.2c.4-.2.4-.8 0-1L4.9 2.3c-.4-.3-.9 0-.9.5z"/></svg>
+            <span><small>{{ i18n.t('pieDisponible') }}</small><strong>Google Play</strong></span>
+            <span class="pronto">{{ i18n.t('piePronto') }}</span>
+          </div>
+        }
+      </div>
+
+      @if (contacto.correo || contacto.whatsapp) {
+        <div class="contacto">
+          <span class="contacto-titulo">{{ i18n.t('pieContacto') }}</span>
+          @if (contacto.correo) {
+            <a [href]="'mailto:' + contacto.correo">{{ contacto.correo }}</a>
+          }
+          @if (contacto.whatsapp) {
+            <a [href]="'https://wa.me/' + contacto.whatsapp" target="_blank" rel="noopener">WhatsApp: +{{ contacto.whatsapp }}</a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <p class="aviso">{{ i18n.t('pieAvisoDatos') }}</p>
+
+  <div class="inferior">
+    <span>{{ i18n.tf('pieDerechos', { anio: anio }) }}</span>
+    <ul class="legal">
       <li><a [routerLink]="['/', i18n.lang(), 'privacidad']">{{ i18n.t('pieAviso') }}</a></li>
       <li><a [routerLink]="['/', i18n.lang(), 'terminos']">{{ i18n.t('pieTerminos') }}</a></li>
       <li><a href="https://www.facebook.com/exploraoaxacamexico" rel="noopener" target="_blank">{{ i18n.t('pieOaxacaExplora') }}</a></li>
     </ul>
+    <nav class="idiomas-pie" [attr.aria-label]="i18n.t('idioma')">
+      @for (l of idiomas; track l) {
+        <a [href]="enOtroIdioma()(l)" [attr.hreflang]="l" [attr.lang]="l" [class.activo]="i18n.lang() === l" [attr.aria-current]="i18n.lang() === l ? 'true' : null">{{ l.toUpperCase() }}</a>
+      }
+    </nav>
   </div>
 </footer>
 

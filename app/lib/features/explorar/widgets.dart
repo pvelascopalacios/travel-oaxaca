@@ -4,6 +4,7 @@ import '../../core/config.dart';
 import '../../core/tema.dart';
 import '../detalle/widgets.dart' show BotonCorazon;
 import 'modelos.dart';
+import 'tipos_lugar.dart';
 
 const _tonos = [Colores.grana, Colores.barro, Colores.agave, Colores.maiz];
 
@@ -320,7 +321,7 @@ class TarjetaLugarFila extends StatelessWidget {
                   children: [
                     Text(lugar.nombre, maxLines: 1, overflow: TextOverflow.ellipsis, style: titulo(16)),
                     const SizedBox(height: 2),
-                    Text([lugar.tipo, lugar.municipioNombre].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
+                    Text([etiquetaTipoLugar(lugar.tipo), lugar.municipioNombre].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Colores.suave)),
                     if (lugar.resumen != null && lugar.resumen!.isNotEmpty) ...[
                       const SizedBox(height: 4),
@@ -689,7 +690,7 @@ class TarjetaLugarMini extends StatelessWidget {
             const SizedBox(height: 7),
             Text(lugar.nombre, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             Text(
-              [lugar.tipo, lugar.municipioNombre].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
+              [etiquetaTipoLugar(lugar.tipo), lugar.municipioNombre].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12, color: Colores.suave),

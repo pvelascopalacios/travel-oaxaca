@@ -88,9 +88,9 @@ export class Api {
    * Los municipios de Oaxaca (570) no caben en una sola llamada (la API da 300 como máximo), así que se piden por región.
    */
   municipios(): Observable<Municipio[]> {
-    return this.ver<{ id: string }[]>('/publico/regiones').pipe(
+    return this.ver<{ id: string; nombre?: string }[]>('/publico/regiones').pipe(
       switchMap((regiones) =>
-        regiones.length ? forkJoin(regiones.map((r) => this.ver<Municipio[]>(`/publico/municipios?regionId=${r.id}&limite=300`))) : of([] as Municipio[][]),
+        regiones.length ? forkJoin(regiones.map((r) => this.ver<Municipio[]>(`/publico/municipios?regionId=${r.id}&limite=300`).pipe(map((ms) => ms.map((m) => ({ ...m, regionNombre: r.nombre ?? '' })))))) : of([] as Municipio[][]),
       ),
       map((grupos) => grupos.flat()),
     );
@@ -240,6 +240,10 @@ export class Api {
   }
   pagos(id: string): Observable<Pago[]> {
     return this.ver(`/negocios/${id}/pagos`);
+  }
+  /** Contacto del equipo para cambiar de plan; se edita en el panel (Configuración). */
+  contactoPlanes(): Observable<{ valor: string }> {
+    return this.ver('/publico/contacto-planes');
   }
   planesPublicos(): Observable<PlanPublico[]> {
     return this.ver('/publico/planes');

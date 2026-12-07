@@ -1,10 +1,13 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/respuesta.dart';
+import '../../core/config.dart';
 import '../../core/sesion/sesion.dart';
 import '../../core/tema.dart';
+import '../cuenta/privacidad_pantalla.dart' show abrirTextoLegal;
 import 'campos.dart';
 
 class RegistroPantalla extends ConsumerStatefulWidget {
@@ -25,13 +28,21 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
   bool _enviando = false;
   ErrorApi? _error;
 
+  /// Los enlaces «términos» y «aviso de privacidad» del texto de aceptación abren la página en el navegador.
+  late final TapGestureRecognizer _tocarTerminos = TapGestureRecognizer()..onTap = () => abrirTextoLegal(context, Config.urlTerminos);
+  late final TapGestureRecognizer _tocarPrivacidad = TapGestureRecognizer()..onTap = () => abrirTextoLegal(context, Config.urlPrivacidad);
+
   @override
   void dispose() {
+    _tocarTerminos.dispose();
+    _tocarPrivacidad.dispose();
     _nombre.dispose();
     _correo.dispose();
     _clave.dispose();
     super.dispose();
   }
+
+  static const _estiloEnlace = TextStyle(color: Colores.grana, fontWeight: FontWeight.w600, decoration: TextDecoration.underline);
 
   Future<void> _crear() async {
     setState(() {
@@ -120,7 +131,18 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
                       activeColor: Colores.grana,
                       value: _acepta,
                       onChanged: (v) => setState(() => _acepta = v ?? false),
-                      title: const Text('Acepto los términos y el aviso de privacidad.', style: TextStyle(fontSize: 13.5)),
+                      title: Text.rich(
+                        TextSpan(
+                          style: const TextStyle(fontSize: 13.5, color: Colores.tinta),
+                          children: [
+                            const TextSpan(text: 'Acepto los '),
+                            TextSpan(text: 'términos', recognizer: _tocarTerminos, style: _estiloEnlace),
+                            const TextSpan(text: ' y el '),
+                            TextSpan(text: 'aviso de privacidad', recognizer: _tocarPrivacidad, style: _estiloEnlace),
+                            const TextSpan(text: '.'),
+                          ],
+                        ),
+                      ),
                       subtitle: (_faltoAceptar || campos['aceptaTerminos'] != null)
                           ? Text(campos['aceptaTerminos'] ?? 'Debes aceptar los términos y el aviso de privacidad.',
                               style: const TextStyle(color: Colores.grana, fontSize: 12.5))

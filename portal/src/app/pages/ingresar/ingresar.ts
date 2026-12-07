@@ -7,6 +7,9 @@ import { RespuestaSesion } from '../../core/modelos';
 import { ErrorApi, destinoSeguro, leerError } from '../../core/portal';
 import { Sesion } from '../../core/sesion';
 
+/** Mismo mínimo que `seguridad.clave-longitud-minima` del API (application.yml). El API siempre valida; esto solo guía en pantalla. */
+const CLAVE_MINIMA = 10;
+
 type Vista = 'ingreso' | 'registro' | 'olvide' | 'restablecer' | 'verificar';
 
 const TITULOS: Record<Vista, string> = {
@@ -36,6 +39,10 @@ export class Ingresar implements OnInit {
   protected readonly enviando = signal(false);
   protected readonly error = signal<ErrorApi>({ general: null, campos: {} });
   protected readonly aviso = signal<string | null>(null);
+  /** Se pidió el enlace de recuperación: se muestra la pantalla "Revisa tu correo". */
+  protected readonly enlaceEnviado = signal(false);
+  protected readonly verClave = signal(false);
+  protected readonly minimo = CLAVE_MINIMA;
 
   protected nombre = '';
   protected correo = '';
@@ -70,6 +77,24 @@ export class Ingresar implements OnInit {
     this.vista.set(v);
     this.error.set({ general: null, campos: {} });
     this.aviso.set(null);
+    this.enlaceEnviado.set(false);
+    this.verClave.set(false);
+  }
+
+  protected get cumpleLargo(): boolean {
+    return [...this.clave].length >= CLAVE_MINIMA;
+  }
+
+  protected get distintaDelCorreo(): boolean {
+    return !!this.clave && this.clave.toLowerCase() !== this.correo.trim().toLowerCase();
+  }
+
+  /** 0 a 4 segmentos de la barra de fuerza. */
+  protected get fuerza(): number {
+    const c = this.clave;
+    if (!c) return 0;
+    if (!this.cumpleLargo) return 1;
+    return 1 + (c.length >= 14 ? 1 : 0) + (/\d/.test(c) && /[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(c) ? 1 : 0) + (/[^a-zA-Z0-9]/.test(c) ? 1 : 0);
   }
 
   protected campo(nombre: string): string | null {
@@ -94,9 +119,9 @@ export class Ingresar implements OnInit {
         .subscribe({ next: (r) => this.alEntrar(r.datos), error: falla });
     } else if (vista === 'olvide') {
       this.api.olvideClave(this.correo.trim()).subscribe({
-        next: (r) => {
+        next: () => {
           this.enviando.set(false);
-          this.aviso.set(r.mensajes?.[0] ?? 'Si el correo está registrado, te enviamos las instrucciones.');
+          this.enlaceEnviado.set(true);
         },
         error: falla,
       });

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import mx.com.traveloaxaca.comercial.dto.ComercialDtos.CuponDto;
+import mx.com.traveloaxaca.comercial.dto.ComercialDtos.LanzamientoDto;
 import mx.com.traveloaxaca.comercial.dto.ComercialDtos.PlanDto;
 import mx.com.traveloaxaca.comercial.dto.ComercialDtos.PrecioDto;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -52,13 +53,31 @@ public class PlanRepositorio {
                 .query(PlanDto.class).optional();
     }
 
-    /** El plan que rige hoy para el negocio (sin suscripción vigente, es el gratuito). */
+    /**
+     * El plan que rige para permisos y límites: el del negocio o, con el modo lanzamiento vigente, Pro si el suyo es menor.
+     * Sin suscripción vigente el del negocio es el gratuito.
+     */
     public Optional<PlanDto> planDe(UUID negocioId) {
+        return jdbc.sql("""
+                SELECT p.id, p.clave, p.nombre, p.limite_fotos, p.limite_ofertas, p.ve_estadisticas,
+                       p.permite_promociones, p.permite_patrocinio, p.activo, p.orden
+                FROM plan_efectivo(:n) p WHERE p.id IS NOT NULL""")
+                .param("n", negocioId).query(PlanDto.class).optional();
+    }
+
+    /** El plan registrado del negocio, sin tomar en cuenta el lanzamiento (lo que se muestra como "tu plan"). */
+    public Optional<PlanDto> planRegistradoDe(UUID negocioId) {
         return jdbc.sql("""
                 SELECT p.id, p.clave, p.nombre, p.limite_fotos, p.limite_ofertas, p.ve_estadisticas,
                        p.permite_promociones, p.permite_patrocinio, p.activo, p.orden
                 FROM plan_vigente(:n) p WHERE p.id IS NOT NULL""")
                 .param("n", negocioId).query(PlanDto.class).optional();
+    }
+
+    /** Si el modo lanzamiento está vigente hoy y hasta cuándo (hasta puede ser nulo). */
+    public LanzamientoDto lanzamiento() {
+        return jdbc.sql("SELECT lanzamiento_activo() AS activo, lanzamiento_hasta() AS hasta")
+                .query(LanzamientoDto.class).single();
     }
 
     public void actualizarPlan(UUID id, String nombre, int fotos, int ofertas, boolean estadisticas,

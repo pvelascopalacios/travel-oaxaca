@@ -4,8 +4,9 @@
 
 <div class="panel">
   <aside class="lado" aria-label="Menú del panel">
+    <div class="greca" aria-hidden="true"></div>
     <div class="marca">
-      <img src="logo-emblema.png" alt="" width="32" height="32" />
+      <img src="logo-emblema.png" alt="" width="34" height="34" />
       <span>Travel Oaxaca<small>Panel de administración</small></span>
     </div>
 
@@ -14,58 +15,59 @@
       Ir a…<kbd>Ctrl K</kbd>
     </button>
 
-    <nav>
-      <a class="fila hoy" routerLink="/hoy" [class.activo]="ruta() === '/hoy'" [attr.aria-current]="ruta() === '/hoy' ? 'page' : null">
-        <span class="ico" style="--g-fondo: rgb(255 255 255 / 18%); --g-tinta: #fff"><ng-container *ngTemplateOutlet="ico; context: { $implicit: 'hoy' }" /></span>
+    <nav aria-label="Secciones">
+      <a class="fila" routerLink="/hoy" [class.activo]="ruta() === '/hoy'" [attr.aria-current]="ruta() === '/hoy' ? 'page' : null">
+        <ng-container *ngTemplateOutlet="ico; context: { $implicit: 'hoy', tam: 17 }" />
         Hoy
       </a>
 
       @for (g of grupos(); track g.clave) {
-        @if (g.enlaces.length === 1) {
-          <a class="fila" [routerLink]="g.enlaces[0].ruta" [class.activo]="esActivo(g.enlaces[0])" [attr.aria-current]="esActivo(g.enlaces[0]) ? 'page' : null">
-            <span class="ico" [style.--g-fondo]="color(g.clave).fondo" [style.--g-tinta]="color(g.clave).tinta"><ng-container *ngTemplateOutlet="ico; context: { $implicit: g.clave }" /></span>
-            {{ g.titulo }}
-            @if (g.enlaces[0].contador) { <span class="cnt" [attr.aria-label]="g.enlaces[0].contador + ' pendientes'">{{ g.enlaces[0].contador }}</span> }
+        <p class="seccion">{{ g.titulo }}</p>
+        @for (e of g.enlaces; track e.ruta) {
+          <a class="fila" [routerLink]="e.ruta" [class.activo]="esActivo(e)" [attr.aria-current]="esActivo(e) ? 'page' : null">
+            <ng-container *ngTemplateOutlet="ico; context: { $implicit: iconoEnlace(g, e), tam: 17 }" />
+            {{ e.texto }}
+            @if (e.contador) { <span class="cnt" [attr.aria-label]="e.contador + ' pendientes'">{{ e.contador }}</span> }
           </a>
-        } @else {
-          <button type="button" class="fila cab-grupo" [class.con-activo]="tieneActivo(g)" [attr.aria-expanded]="abierto(g)" [attr.aria-controls]="'grupo-' + g.clave" (click)="alternar(g)">
-            <span class="ico" [style.--g-fondo]="color(g.clave).fondo" [style.--g-tinta]="color(g.clave).tinta"><ng-container *ngTemplateOutlet="ico; context: { $implicit: g.clave }" /></span>
-            {{ g.titulo }}
-            @if (contadorGrupo(g)) { <span class="cnt" [attr.aria-label]="contadorGrupo(g) + ' pendientes'">{{ contadorGrupo(g) }}</span> }
-            <span class="flecha" [class.abierta]="abierto(g)" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="icono('flecha')" /></svg></span>
-          </button>
-          @if (abierto(g)) {
-            <div class="sublista" [id]="'grupo-' + g.clave">
-              @for (e of g.enlaces; track e.ruta) {
-                <a class="fila sub" [routerLink]="e.ruta" [class.activo]="esActivo(e)" [attr.aria-current]="esActivo(e) ? 'page' : null">
-                  {{ e.texto }}
-                  @if (e.contador) { <span class="cnt" [attr.aria-label]="e.contador + ' pendientes'">{{ e.contador }}</span> }
-                </a>
-              }
-            </div>
-          }
         }
       }
     </nav>
 
     <div class="yo">
-      <strong>{{ sesion.usuario()?.nombre }}</strong>
-      <span>{{ sesion.usuario()?.correo }}</span>
-      @if (rol()) { <span class="rol">{{ rol() }}</span> }
-      <button type="button" class="salir" (click)="salir()">Cerrar sesión</button>
+      <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+      <div class="yo-datos">
+        <strong>{{ sesion.usuario()?.nombre }}</strong>
+        @if (rol()) { <span class="rol">{{ rol() }}</span> }
+      </div>
+      <button type="button" class="salir" (click)="salir()" aria-label="Cerrar sesión" title="Cerrar sesión">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
     </div>
   </aside>
 
-  <header class="barra-movil">
-    <span class="marca-movil">Travel Oaxaca</span>
-    <button type="button" class="ir-a-movil" (click)="abrirPaleta()" aria-haspopup="dialog">
-      <ng-container *ngTemplateOutlet="ico; context: { $implicit: 'buscar', tam: 15 }" />Ir a…
-    </button>
-  </header>
+  <div class="cuerpo">
+    <header class="top no-imprimir">
+      <p class="migas">
+        @if (migas().area) { <span>{{ migas().area }}</span><span class="sep" aria-hidden="true">/</span> }
+        <b>{{ migas().pagina }}</b>
+      </p>
+      <a class="campana" routerLink="/hoy" aria-label="Ver lo pendiente de hoy" title="Lo pendiente de hoy">
+        <ng-container *ngTemplateOutlet="ico; context: { $implicit: 'campana', tam: 18 }" />
+        @if (hayPendientes()) { <i aria-hidden="true"></i> }
+      </a>
+    </header>
 
-  <main class="contenido">
-    <router-outlet />
-  </main>
+    <header class="barra-movil">
+      <span class="marca-movil">Travel Oaxaca</span>
+      <button type="button" class="ir-a-movil" (click)="abrirPaleta()" aria-haspopup="dialog">
+        <ng-container *ngTemplateOutlet="ico; context: { $implicit: 'buscar', tam: 15 }" />Ir a…
+      </button>
+    </header>
+
+    <main class="contenido">
+      <router-outlet />
+    </main>
+  </div>
 
   <app-avisos />
 

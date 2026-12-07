@@ -4,103 +4,144 @@
   min-height: 100vh;
 }
 
+/* ---------- menú lateral: claro, por secciones ---------- */
 .lado {
-  background: var(--noche);
-  color: #fff;
-  padding: 18px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 12px;
+  background: var(--papel);
+  border-right: 1px solid var(--linea);
+
+  /* Greca: tira de triángulos en grana y ocre, la firma de la marca. */
+  .greca {
+    height: 6px;
+    margin: 0 -12px 12px;
+    background:
+      linear-gradient(135deg, var(--grana) 25%, transparent 25%) 0 0 / 12px 6px,
+      linear-gradient(225deg, var(--grana) 25%, transparent 25%) 0 0 / 12px 6px,
+      linear-gradient(315deg, var(--ocre) 25%, transparent 25%) 6px 0 / 12px 6px,
+      linear-gradient(45deg, var(--ocre) 25%, transparent 25%) 6px 0 / 12px 6px;
+  }
 
   .marca {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 10px 8px;
+    padding: 6px 8px 14px;
     font: 800 1rem var(--fuente-titulo);
-    small { display: block; font: 400 0.72rem var(--fuente); opacity: 0.7; }
+    img { border-radius: 10px; }
+    small { display: block; margin-top: -2px; font: 400 0.72rem var(--fuente); color: var(--suave); }
   }
-
-  nav { display: grid; gap: 2px; }
 
   .ir-a {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: var(--toque);
-    padding: 0 12px;
-    margin-bottom: 6px;
-    border: 0;
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 8px;
+    padding: 0 10px;
+    border: 1px solid var(--linea);
     border-radius: 10px;
-    background: rgb(255 255 255 / 10%);
-    color: #c8cfda;
+    background: var(--fondo);
+    color: var(--suave);
     font-size: 0.88rem;
-    cursor: pointer;
     text-align: left;
-    &:hover { background: rgb(255 255 255 / 16%); }
-    kbd { margin-left: auto; font: 500 0.72rem var(--fuente); opacity: 0.7; }
+    cursor: pointer;
+    &:hover { background: var(--hover); }
+    kbd { margin-left: auto; padding: 1px 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--papel); font: 600 0.68rem var(--fuente); }
+  }
+
+  nav { display: grid; gap: 1px; }
+
+  .seccion {
+    margin: 0;
+    padding: 16px 10px 4px;
+    font: 600 0.66rem var(--fuente);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tenue);
   }
 
   .fila {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
-    width: 100%;
-    min-height: var(--toque);
-    padding: 0 12px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: #dfe3ea;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    color: var(--suave);
     text-decoration: none;
-    font: 500 0.92rem var(--fuente);
-    text-align: left;
-    cursor: pointer;
-    &:hover { background: rgb(255 255 255 / 8%); }
-    &.activo { background: rgb(255 255 255 / 15%); color: #fff; font-weight: 600; }
-    &.cab-grupo.con-activo { color: #fff; font-weight: 600; }
-    &.sub { min-height: 38px; margin-left: 22px; width: calc(100% - 22px); font-size: 0.86rem; color: #c8cfda; }
-    &.sub.activo { color: #fff; }
+    font: 500 0.9rem var(--fuente);
+    &:hover { background: var(--hover); color: var(--tinta); }
+    &.activo { background: var(--grana-suave); color: var(--grana); font-weight: 600; }
+    &.activo::before { content: ''; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--grana); }
     .cnt { margin-left: auto; }
   }
 
-  .sublista { display: grid; gap: 1px; }
-
-  .flecha {
-    display: inline-flex;
-    margin-left: 4px;
-    opacity: 0.6;
-    transition: transform 0.15s;
-    &.abierta { transform: rotate(90deg); }
-  }
-  .cab-grupo .cnt + .flecha { margin-left: 4px; }
-  .cab-grupo:not(:has(.cnt)) .flecha { margin-left: auto; }
-
   .yo {
     margin-top: auto;
-    padding: 14px 12px 0;
-    border-top: 1px solid rgb(255 255 255 / 18%);
-    display: grid;
-    gap: 2px;
-    font-size: 0.82rem;
-    span { opacity: 0.75; overflow-wrap: anywhere; }
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 6px 0;
+    border-top: 1px solid var(--linea);
+    font-size: 0.84rem;
   }
+  .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--grana); color: #fff; font: 700 0.8rem var(--fuente); }
+  .yo-datos { min-width: 0; display: grid; justify-items: start; strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } }
   .salir {
-    margin-top: 8px;
-    min-height: var(--toque);
-    background: transparent;
-    border: 1.5px solid rgb(255 255 255 / 35%);
-    color: #fff;
-    border-radius: 999px;
+    margin-left: auto;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    background: var(--papel);
+    color: var(--suave);
     cursor: pointer;
+    &:hover { background: var(--hover); color: var(--tinta); }
   }
 }
 
-/* Cuadrito de color de cada área (menú, «Más» y «Hoy» usan el mismo). */
+/* ---------- columna principal: barra superior + contenido ---------- */
+.cuerpo { min-width: 0; }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 28px;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--linea);
+}
+.migas { margin: 0; color: var(--suave); font-size: 0.84rem; b { color: var(--tinta); font-weight: 600; } .sep { margin: 0 6px; color: var(--tenue); } }
+.campana {
+  position: relative;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  &:hover { background: var(--hover); }
+  i { position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--grana); border: 2px solid var(--papel); }
+}
+
+/* Cuadrito de color de cada área (hoja «Más» del celular). */
 .ico {
   flex: none;
   width: 26px;
@@ -113,19 +154,18 @@
   color: var(--g-tinta);
 }
 
-.cnt { background: var(--grana); color: #fff; border-radius: 999px; padding: 0 8px; font: 700 0.72rem var(--fuente); min-width: 22px; line-height: 20px; text-align: center; margin-left: 6px; }
-.rol { display: inline-block; justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--ocre); color: #3b2a00; font: 700 0.68rem var(--fuente); text-transform: uppercase; letter-spacing: 0.05em; opacity: 1; }
-.lado .yo .rol { opacity: 1; }
+.cnt { background: var(--grana); color: #fff; border-radius: 999px; padding: 0 7px; font: 600 0.68rem var(--fuente); min-width: 20px; line-height: 19px; text-align: center; margin-left: 6px; }
+.rol { display: inline-block; justify-self: start; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #fdefcf; color: #7a5200; font: 700 0.64rem var(--fuente); text-transform: uppercase; letter-spacing: 0.05em; }
 
 .barra-movil, .barra-inferior, .hoja { display: none; }
 
 .contenido {
-  padding: 24px max(24px, env(safe-area-inset-right, 0px)) 48px 24px;
+  padding: 24px max(28px, env(safe-area-inset-right, 0px)) 56px 28px;
   display: grid;
   gap: 18px;
   align-content: start;
   min-width: 0;
-  max-width: 1080px;
+  max-width: 1240px;
   width: 100%;
 }
 
@@ -179,7 +219,7 @@
 
 @media (max-width: 800px) {
   .panel { grid-template-columns: minmax(0, 1fr); }
-  .lado { display: none; }
+  .lado, .top { display: none; }
 
   .barra-movil {
     display: flex;
@@ -188,8 +228,9 @@
     gap: 10px;
     padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
     padding-top: calc(8px + env(safe-area-inset-top, 0px));
-    background: var(--noche);
-    color: #fff;
+    background: var(--papel);
+    border-bottom: 1px solid var(--linea);
+    color: var(--tinta);
     position: sticky;
     top: 0;
     z-index: 5;
@@ -200,10 +241,10 @@
       gap: 8px;
       min-height: var(--toque);
       padding: 0 16px;
-      border: 0;
-      border-radius: 999px;
-      background: rgb(255 255 255 / 14%);
-      color: #dfe3ea;
+      border: 1px solid var(--linea);
+      border-radius: 10px;
+      background: var(--fondo);
+      color: var(--suave);
       font-size: 0.88rem;
       cursor: pointer;
     }

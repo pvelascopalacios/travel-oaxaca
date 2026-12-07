@@ -1,3 +1,53 @@
+<ng-template #hoja let-v>
+  <article class="hoja" [attr.aria-hidden]="v.ejemplo" aria-label="Reporte mensual">
+    <div class="cab">
+      <div class="marca">Travel Oaxaca<small>por Oaxaca Explora</small></div>
+      <div class="periodo"><strong>Reporte mensual</strong><br /><span>{{ rango(v.r) }}</span></div>
+    </div>
+    <div><h2>{{ negocio()?.nombreComercial }}</h2></div>
+
+    <div class="gran">
+      <div class="cifra">
+        <b>{{ numero(v.r.vistas) }}</b><span>Vistas de tu ficha</span>
+        @if (v.dv !== null) { <em class="delta" [class.baja]="v.dv < 0">{{ flecha(v.dv) }} % vs. mes anterior</em> }
+      </div>
+      <div class="cifra">
+        <b>{{ numero(v.r.contactos) }}</b><span>Contactos</span>
+        @if (v.dc !== null) { <em class="delta" [class.baja]="v.dc < 0">{{ flecha(v.dc) }} % vs. mes anterior</em> }
+      </div>
+      @if (v.r.tasa !== null) {
+        <div class="cifra">
+          <b>{{ v.r.tasa }} %</b><span>De vista a contacto</span>
+          @if (v.dt !== null) { <em class="delta" [class.baja]="v.dt < 0">{{ flecha(v.dt) }} pts</em> }
+        </div>
+      }
+    </div>
+
+    @if (v.r.acciones.length) {
+      <div>
+        <h3>Qué hicieron</h3>
+        <div class="lineas">
+          @for (a of v.r.acciones; track a.tipo) {
+            <div class="linea"><span>{{ nombreAccion(a.tipo) }}</span><span class="bb"><i [style.width.%]="(100 * a.total) / maxAccion(v.r)"></i></span><b>{{ numero(a.total) }}</b></div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (v.r.origenes.length) {
+      <div>
+        <h3>De dónde llegaron</h3>
+        <div class="lineas">
+          @for (o of v.r.origenes; track o.clave) {
+            <div class="linea origen"><span>{{ origenes[o.clave] ?? o.clave }}</span><span class="bb"><i [style.width.%]="o.porcentaje"></i></span><small>{{ numero(o.vistas) }} vistas · {{ numero(o.contactos) }} contactos · {{ o.porcentaje }} %</small></div>
+          }
+        </div>
+      </div>
+    }
+    <p class="pie">{{ generado(v.r) }} Contactos = toques de WhatsApp, llamadas, «cómo llegar» y guardados.</p>
+  </article>
+</ng-template>
+
 <header class="no-imprimir cabecera">
   <a class="enlace" [routerLink]="['/negocios', id()]">← Resumen</a>
   <h1>Reporte mensual</h1>
@@ -6,80 +56,42 @@
 
 @if (cargando()) {
   <p class="carga" aria-live="polite">Cargando…</p>
+} @else if (bloqueado()) {
+  <div class="bloq no-imprimir">
+    <ng-container *ngTemplateOutlet="hoja; context: { $implicit: vistaEjemplo }" />
+    <div class="candado">
+      <div class="candado-caja">
+        <h2>Los reportes son de los planes Pro y Destacado</h2>
+        <p class="suave">Cada mes te contamos cuánta gente vio tu ficha, qué hizo y de dónde llegó. Así se vería el tuyo.</p>
+        <ul>
+          <li>Vistas y contactos, comparados con el mes anterior</li>
+          <li>Qué hicieron: WhatsApp, llamadas, cómo llegar, guardados</li>
+          <li>De dónde llegaron: app, Oaxaca Explora, enlaces</li>
+        </ul>
+        <a class="boton" [routerLink]="['/negocios', id(), 'plan']">Ver los planes</a>
+      </div>
+    </div>
+  </div>
 } @else if (fallo()) {
   <p class="aviso no-imprimir" role="alert">No pudimos cargar los reportes. Inténtalo de nuevo en un momento.</p>
 } @else if (!reportes().length) {
-  <p class="vacio no-imprimir">Todavía no hay reportes. El primero se genera al terminar el mes.</p>
+  <div class="vacio no-imprimir">
+    <h2>Tu primer reporte llega al terminar el mes</h2>
+    <p class="suave">Lo generamos el día 1 de cada mes con lo que pasó en tu ficha. Mientras tanto, mira cómo vas en el resumen.</p>
+    <div class="cal" aria-hidden="true">@for (h of diasMes; track $index) { <i [class.h]="h"></i> }</div>
+    <span class="suave chico">Van {{ mesEnCurso.van }} de {{ mesEnCurso.total }} días de este mes</span>
+    <a class="enlace" [routerLink]="['/negocios', id()]">← Ir al resumen</a>
+  </div>
 } @else {
   <div class="controles no-imprimir">
-    <label>Mes
-      <select [value]="elegido()" (change)="elegir($any($event.target).value)">
-        @for (r of reportes(); track r.id) { <option [value]="r.id">{{ nombreMes(r) }}</option> }
-      </select>
-    </label>
+    <div class="meses" role="group" aria-label="Mes">
+      @for (r of reportes(); track r.id) {
+        <button type="button" class="mes" [attr.aria-pressed]="r.id === elegido()" (click)="elegir(r.id)">{{ nombreMes(r) }}</button>
+      }
+    </div>
     <button type="button" class="boton" (click)="imprimir()">Imprimir o guardar PDF</button>
   </div>
-
-  @if (resumen(); as r) {
-    <article class="hoja" aria-label="Reporte mensual">
-      <div class="cab">
-        <div class="marca">Travel Oaxaca<small>por Oaxaca Explora</small></div>
-        <div class="periodo"><strong>Reporte mensual</strong><br /><span>{{ rango(r) }}</span></div>
-      </div>
-      <div><h2>{{ negocio()?.nombreComercial }}</h2></div>
-
-      <div class="gran">
-        <div class="cifra">
-          <b>{{ numero(r.vistas) }}</b><span>Vistas de tu ficha</span>
-          @if (dVistas(); as d) { <em class="delta" [class.baja]="d < 0">{{ flecha(d) }} % vs. mes anterior</em> }
-        </div>
-        <div class="cifra">
-          <b>{{ numero(r.contactos) }}</b><span>Contactos</span>
-          @if (dContactos(); as d) { <em class="delta" [class.baja]="d < 0">{{ flecha(d) }} % vs. mes anterior</em> }
-        </div>
-        @if (r.tasa !== null) {
-          <div class="cifra">
-            <b>{{ r.tasa }} %</b><span>De vista a contacto</span>
-            @if (dTasa(); as d) { <em class="delta" [class.baja]="d < 0">{{ flecha(d) }} pts</em> }
-          </div>
-        }
-      </div>
-
-      @if (r.acciones.length) {
-        <div>
-          <h3>Qué hicieron</h3>
-          <div class="tabla-caja">
-            <table>
-              <thead><tr><th scope="col">Acción</th><th scope="col">Veces</th></tr></thead>
-              <tbody>
-                @for (a of r.acciones; track a.tipo) { <tr><td>{{ nombreAccion(a.tipo) }}</td><td>{{ numero(a.total) }}</td></tr> }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      }
-
-      @if (r.origenes.length) {
-        <div>
-          <h3>De dónde llegaron</h3>
-          <div class="tabla-caja">
-            <table>
-              <thead><tr><th scope="col">Origen</th><th scope="col">Vistas</th><th scope="col">Contactos</th><th scope="col">Del total</th></tr></thead>
-              <tbody>
-                @for (o of r.origenes; track o.clave) {
-                  <tr>
-                    <td>{{ origenes[o.clave] ?? o.clave }}</td>
-                    <td>{{ numero(o.vistas) }}</td>
-                    <td>{{ numero(o.contactos) }}</td>
-                    <td class="pct"><span class="barra"><i [style.width.%]="o.porcentaje"></i></span> {{ o.porcentaje }} %</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      }
-      <p class="pie">{{ generado(r) }} Contactos = toques de WhatsApp, llamadas, «cómo llegar» y guardados.</p>
-    </article>
+  @if (vistaActual(); as v) {
+    <ng-container *ngTemplateOutlet="hoja; context: { $implicit: v }" />
   }
 }

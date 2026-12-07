@@ -1,11 +1,19 @@
 <header class="cab">
-  <h1>{{ saludo() }}</h1>
-  <p class="suave">Esto es lo que espera hoy. Toca una tarjeta para ir directo.</p>
+  <div>
+    <h1>{{ saludo() }}</h1>
+    <p class="suave">Esto es lo que espera hoy. Toca una tarjeta para ir directo.</p>
+  </div>
+  @if (revisa()) {
+    <a class="boton" routerLink="/revision">Abrir la cola de revisión</a>
+  }
 </header>
 
 <section class="tarjetas" aria-label="Pendientes">
   @for (t of tarjetas(); track t.ruta) {
     <a class="kpi" [routerLink]="t.ruta" [class.atencion]="t.tono === 'atencion' && (t.valor ?? 0) > 0" [class.ok]="t.valor === 0">
+      <span class="ic" [style.--g-fondo]="color(t.area).fondo" [style.--g-tinta]="color(t.area).tinta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="path(t.icono)" /></svg>
+      </span>
       <span class="t">{{ t.titulo }}</span>
       <span class="n">{{ t.valor ?? '—' }}</span>
       <span class="d">{{ t.valor === 0 ? 'Todo en orden' : t.detalle }}</span>
@@ -38,10 +46,10 @@
           @for (i of esperando(); track i.tipo + ':' + (i.medioId ?? i.negocioId)) {
             <li>
               <a [routerLink]="['/revision/negocios', i.negocioId]">
-                <span class="tipo" [class]="tipo(i.tipo).clase">{{ tipo(i.tipo).texto }}</span>
+                <span class="avatar" [style.background]="avatar(i.nombreComercial).fondo" [style.color]="avatar(i.nombreComercial).tinta" aria-hidden="true">{{ iniciales(i.nombreComercial) }}</span>
                 <span class="quien">
                   <b>{{ i.nombreComercial }}</b>
-                  <small>{{ i.regionNombre || i.municipioNombre || '—' }}</small>
+                  <small>{{ tipo(i.tipo).texto }} · {{ i.regionNombre || i.municipioNombre || '—' }}</small>
                 </span>
                 <span class="tiempo" [class]="urgencia(i.urgencia).clase">{{ espera(i.horasEspera) }}</span>
               </a>
@@ -52,10 +60,42 @@
     </section>
   }
 
-  <section class="tarjeta atajos" aria-labelledby="h-atajos">
-    <h2 id="h-atajos">Atajos</h2>
-    @for (a of atajos(); track a.ruta) {
-      <a class="atajo" [routerLink]="a.ruta">{{ a.texto }}</a>
-    }
-  </section>
+  <div class="columna">
+    <section class="tarjeta semana" aria-labelledby="h-semana">
+      <div class="fila-cab">
+        <h2 id="h-semana">Últimos 7 días</h2>
+        <a class="enlace-chico" routerLink="/metricas">Métricas</a>
+      </div>
+      @if (semana(); as s) {
+        <div class="grande">
+          <span class="n">{{ entero(s.vistas) }}</span>
+          <span class="et">vistas de fichas</span>
+          @if (s.cambio !== null) {
+            <span class="delta" [class.baja]="s.cambio < 0">{{ s.cambio >= 0 ? '▲' : '▼' }} {{ s.cambio >= 0 ? '+' : '' }}{{ s.cambio }}% vs. los 7 días anteriores</span>
+          }
+        </div>
+        <dl class="mini-datos">
+          <div><dt>Contactos</dt><dd>{{ entero(s.contactos) }}</dd></div>
+          <div><dt>Tasa de contacto</dt><dd>{{ s.tasa === null ? '—' : s.tasa + '%' }}</dd></div>
+          <div><dt>Dispositivos</dt><dd>{{ entero(s.dispositivos) }}</dd></div>
+        </dl>
+      } @else if (semanaFallo()) {
+        <p class="aviso" role="alert">No pudimos cargar las métricas. <button type="button" class="enlace" (click)="cargarSemana()">Reintentar</button></p>
+      } @else {
+        <p class="carga">Cargando…</p>
+      }
+    </section>
+
+    <section class="tarjeta atajos" aria-labelledby="h-atajos">
+      <h2 id="h-atajos">Atajos</h2>
+      <div class="atajos-rejilla">
+        @for (a of atajos(); track a.ruta) {
+          <a class="atajo" [routerLink]="a.ruta">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="path(a.icono)" /></svg>
+            {{ a.texto }}
+          </a>
+        }
+      </div>
+    </section>
+  </div>
 </div>

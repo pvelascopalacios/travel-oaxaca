@@ -9,6 +9,8 @@ import '../listas/guardar_en.dart';
 import 'modelos.dart';
 import 'repositorio.dart';
 import 'widgets.dart';
+import '../../core/mapa_ubicacion.dart';
+import '../explorar/tipos_lugar.dart';
 
 class LugarPantalla extends ConsumerWidget {
   const LugarPantalla({super.key, required this.slug});
@@ -88,7 +90,7 @@ class _Lugar extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                             decoration: BoxDecoration(color: Colores.avisoFondo, borderRadius: BorderRadius.circular(20)),
-                            child: Text(l.tipo!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colores.grana)),
+                            child: Text(etiquetaTipoLugar(l.tipo)!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colores.grana)),
                           ),
                         const SizedBox(height: 8),
                         Text(l.nombre, style: titulo(28)),
@@ -102,6 +104,34 @@ class _Lugar extends StatelessWidget {
                         _bloque('Recomendaciones', l.recomendaciones),
                         _bloque('Mejor época para ir', l.mejorEpoca),
                         _bloque('Cómo llegar', l.comoLlegar),
+                        if (puede) ...[
+                          const SizedBox(height: 24),
+                          const TituloSeccion('Ubicación'),
+                          const SizedBox(height: 10),
+                          MapaUbicacion(latitud: l.latitud!, longitud: l.longitud!, alTocar: () => Enlaces.comoLlegar(context, l.latitud!, l.longitud!)),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${l.latitud!.toStringAsFixed(4)}, ${l.longitud!.toStringAsFixed(4)}',
+                                  style: const TextStyle(fontSize: 13, color: Colores.suave),
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => Enlaces.comoLlegar(context, l.latitud!, l.longitud!),
+                                icon: const Icon(Icons.map_outlined, size: 18),
+                                label: const Text('Abrir en mapas'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colores.grana,
+                                  side: const BorderSide(color: Colores.grana, width: 1.5),
+                                  minimumSize: const Size(0, 40),
+                                  shape: const StadiumBorder(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         if (l.atractivos.isNotEmpty) ...[
                           const SizedBox(height: 24),
                           const TituloSeccion('Qué ver aquí'),

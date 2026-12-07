@@ -190,6 +190,7 @@ export interface Categoria {
 export interface Municipio {
   id: string;
   regionId: string;
+  regionNombre?: string;
   nombre: string;
   latitud?: number | null;
   longitud?: number | null;
@@ -278,6 +279,8 @@ export interface PlanNegocio {
   enGracia: boolean;
   diasRestantes: number | null;
   gratuito: boolean;
+  /** Modo lanzamiento: con `activo`, el negocio tiene las funciones de Pro hasta `hasta` (AAAA-MM-DD, puede faltar). */
+  lanzamiento?: { activo: boolean; hasta: string | null };
 }
 
 export interface Suscripcion {

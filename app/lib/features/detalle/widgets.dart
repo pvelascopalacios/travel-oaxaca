@@ -8,6 +8,7 @@ import '../../core/tema.dart';
 import '../explorar/widgets.dart';
 import 'modelos.dart';
 import 'repositorio.dart';
+import '../../core/esqueleto.dart';
 
 /// Corazón que guarda o quita un favorito. Sin cuenta, lleva a ingresar.
 class BotonCorazon extends ConsumerWidget {
@@ -354,7 +355,7 @@ class PantallaCargando extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Align(alignment: Alignment.centerLeft, child: BotonVidrio(icono: Icons.arrow_back, alTocar: () => volver(context))),
             ),
-            const Expanded(child: Center(child: CircularProgressIndicator())),
+            const Expanded(child: EsqFicha()),
           ],
         ),
       ),

@@ -1,8 +1,8 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
-import { descripcionDe, estadoPromo, insignia, ordenarPromos, periodoTexto, puedeEnviarPromo, tipoPromoTexto, tituloDe, valorPromo } from '../../core/comercial';
-import { Ficha, PlanNegocio, Promocion } from '../../core/modelos';
+import { descripcionDe, diasEntre, dinero, fechaLarga, estadoPromo, hoyIso, insignia, ordenarPromos, periodoTexto, precioGeneral, puedeEnviarPromo, tipoPromoTexto, tituloDe, valorPromo } from '../../core/comercial';
+import { Ficha, PlanNegocio, PlanPublico, Promocion } from '../../core/modelos';
 import { nombreDe } from '../../core/opciones';
 import { ErrorApi, estadoInfo, leerError } from '../../core/portal';
 import { FormPromocion, PromoGuardada } from './form-promocion';
@@ -38,8 +38,40 @@ export class Promociones implements OnInit {
   protected readonly periodo = periodoTexto;
   protected readonly infoNegocio = estadoInfo;
 
-  protected readonly lista = computed(() => ordenarPromos(this.promos()));
+  protected readonly planes = signal<PlanPublico[]>([]);
+  protected readonly filtro = signal<string>('todas');
+  protected readonly filtros = [
+    { clave: 'todas', texto: 'Todas' },
+    { clave: 'activa', texto: 'Activas' },
+    { clave: 'en_revision', texto: 'En revisión' },
+    { clave: 'borrador', texto: 'Borradores' },
+    { clave: 'vencida', texto: 'Vencidas' },
+  ];
+  protected conteo(clave: string): number {
+    return clave === 'todas' ? this.promos().length : this.promos().filter((p) => p.estado === clave).length;
+  }
+  protected readonly lista = computed(() => ordenarPromos(this.promos()).filter((p) => this.filtro() === 'todas' || p.estado === this.filtro()));
+
+  /** Cuánto lleva de su vigencia (0-100) y cuántos días faltan, para la barra de las activas. */
+  protected vigencia(p: Promocion): { pct: number; resta: number } {
+    const total = Math.max(1, diasEntre(p.inicio, p.fin));
+    const pasado = diasEntre(p.inicio, hoyIso());
+    return { pct: Math.min(100, Math.max(0, Math.round((100 * pasado) / total))), resta: Math.max(0, diasEntre(hoyIso(), p.fin)) };
+  }
+
+  /** Lo que cada plan incluye, para el comparador del candado (con precio si el plan lo tiene). */
+  protected readonly planesComparar = computed(() =>
+    this.planes().map((pl) => {
+      const mensual = precioGeneral(pl, 'mensual');
+      const items = [`${pl.limiteFotos} fotos`, pl.limiteOfertas ? `${pl.limiteOfertas} ofertas` : 'Sin ofertas'];
+      if (pl.permitePromociones) items.push('Promociones');
+      if (pl.veEstadisticas) items.push('Estadísticas');
+      if (pl.permitePatrocinio) items.push('Patrocinio en Explorar');
+      return { clave: pl.clave, nombre: pl.nombre, items, precio: mensual ? `${dinero(mensual.monto, mensual.moneda)} al mes` : '' };
+    }),
+  );
   protected readonly publicada = computed(() => this.ficha()?.estado === 'publicada');
+  protected readonly fecha = fechaLarga;
   protected readonly sinPlan = computed(() => this.plan() !== null && !this.plan()?.plan.permitePromociones);
   protected readonly ofertasActivas = computed(() => (this.ficha()?.ofertas ?? []).filter((o) => o.estado !== 'archivada'));
   protected readonly nombreOferta = (id: string | null): string => {
@@ -67,6 +99,7 @@ export class Promociones implements OnInit {
       },
     });
     this.api.plan(this.id()).subscribe({ next: (p) => this.plan.set(p), error: () => undefined });
+    this.api.planesPublicos().subscribe({ next: (l) => this.planes.set(l), error: () => undefined });
     this.api.promociones(this.id()).subscribe({
       next: (l) => this.promos.set(l),
       // Un plan sin promociones puede responder error al listar; la página lo explica con el candado.

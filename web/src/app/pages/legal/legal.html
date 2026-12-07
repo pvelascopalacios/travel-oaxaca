@@ -1,0 +1,63 @@
+<header class="portada">
+  <div class="contenedor">
+    <p class="etiqueta">Travel Oaxaca</p>
+    <h1>{{ doc().titulo }}</h1>
+    <p class="meta">{{ etiquetas().actualizado }}: {{ fecha() }} · {{ etiquetas().version }} {{ version }}</p>
+  </div>
+</header>
+
+<div class="contenedor cuerpo">
+  <nav class="indice" [attr.aria-label]="etiquetas().contenido">
+    <p class="indice-t">{{ etiquetas().contenido }}</p>
+    @for (s of doc().secciones; track s.id) {
+      <a [href]="'#' + s.id" (click)="ir(s.id, $event)">{{ s.titulo }}</a>
+    }
+  </nav>
+
+  <article class="texto">
+    @for (s of doc().secciones; track s.id) {
+      <section [id]="s.id" class="seccion" [attr.aria-labelledby]="s.id + '-t'">
+        <h2 [id]="s.id + '-t'">{{ s.titulo }}</h2>
+        @for (b of s.bloques; track $index) {
+          @if (esP(b)) {
+            <p>
+              @for (x of partes(b.p); track $index) {
+                @if (x.b) { <strong>{{ x.t }}</strong> } @else { {{ x.t }} }
+              }
+            </p>
+          } @else if (esH3(b)) {
+            <h3>{{ b.h3 }}</h3>
+          } @else if (esUl(b)) {
+            <ul>
+              @for (li of b.ul; track $index) {
+                <li>
+                  @for (x of partes(li); track $index) {
+                    @if (x.b) { <strong>{{ x.t }}</strong> } @else { {{ x.t }} }
+                  }
+                </li>
+              }
+            </ul>
+          } @else if (esTabla(b)) {
+            <div class="tabla-caja">
+              <table>
+                <thead>
+                  <tr><th scope="col">{{ b.cabecera[0] }}</th><th scope="col">{{ b.cabecera[1] }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (f of b.tabla; track $index) {
+                    <tr><th scope="row">{{ f[0] }}</th><td>{{ f[1] }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </section>
+    }
+
+    <footer class="pie-doc">
+      <p>{{ etiquetas().tambien }}: <a [routerLink]="['/', i18n.lang(), otra().ruta]">{{ otra().titulo }}</a></p>
+      <p><a [routerLink]="['/', i18n.lang()]">{{ etiquetas().inicio }}</a></p>
+    </footer>
+  </article>
+</div>

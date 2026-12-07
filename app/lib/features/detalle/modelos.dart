@@ -378,6 +378,30 @@ class EventoDetalle {
       );
 }
 
+/// Una foto de reseña tal como la manda la API. moderacion: pendiente · aprobado · rechazado.
+class FotoResena {
+  const FotoResena({required this.medioId, required this.url, this.moderacion = 'aprobado'});
+
+  final String medioId;
+  final String url;
+  final String moderacion;
+
+  factory FotoResena.desdeJson(Map<String, dynamic> j) => FotoResena(
+        medioId: (j['medioId'] ?? '').toString(),
+        url: (j['url'] ?? '').toString(),
+        moderacion: (j['moderacion'] ?? 'aprobado').toString(),
+      );
+}
+
+List<FotoResena> _fotosDe(dynamic crudo) {
+  if (crudo is! List) return const [];
+  return crudo
+      .whereType<Map>()
+      .map((e) => FotoResena.desdeJson(Map<String, dynamic>.from(e)))
+      .where((f) => f.medioId.isNotEmpty)
+      .toList();
+}
+
 class Resena {
   const Resena({
     required this.id,
@@ -388,6 +412,7 @@ class Resena {
     this.creadoEn,
     this.utiles = 0,
     this.respuesta,
+    this.fotos = const [],
   });
 
   final String id;
@@ -398,6 +423,7 @@ class Resena {
   final DateTime? creadoEn;
   final int utiles;
   final String? respuesta;
+  final List<FotoResena> fotos;
 
   factory Resena.desdeJson(Map<String, dynamic> j) => Resena(
         id: (j['id'] ?? '').toString(),
@@ -408,6 +434,7 @@ class Resena {
         creadoEn: DateTime.tryParse((j['creadoEn'] ?? '').toString()),
         utiles: _i(j['utiles']) ?? 0,
         respuesta: j['respuesta'] is Map ? (j['respuesta'] as Map)['texto']?.toString() : null,
+        fotos: _fotosDe(j['fotos']),
       );
 }
 
@@ -466,6 +493,7 @@ class ResenaPropia {
     this.fechaVisita,
     this.estado = 'publicada',
     this.creadoEn,
+    this.fotos = const [],
   });
 
   final String id;
@@ -475,6 +503,7 @@ class ResenaPropia {
   final DateTime? fechaVisita;
   final String estado;
   final DateTime? creadoEn;
+  final List<FotoResena> fotos;
 
   bool get pendiente => estado == 'pendiente';
   bool get noPublicada => estado == 'rechazada' || estado == 'oculta';
@@ -487,6 +516,7 @@ class ResenaPropia {
         fechaVisita: DateTime.tryParse((j['fechaVisita'] ?? '').toString()),
         estado: (j['estado'] ?? 'publicada').toString(),
         creadoEn: DateTime.tryParse((j['creadoEn'] ?? '').toString()),
+        fotos: _fotosDe(j['fotos']),
       );
 }
 

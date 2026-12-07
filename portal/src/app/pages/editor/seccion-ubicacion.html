@@ -18,14 +18,8 @@
         <label class="ancho" [class.error]="envioSucursal.campo('nombre')">Nombre de la sucursal <span class="ayuda">(opcional; útil si tienes más de una)</span>
           <input type="text" name="nombre" maxlength="120" [(ngModel)]="f().nombre" />
         </label>
-        <label [class.error]="envioSucursal.campo('municipioId')">Municipio
-          <input type="search" name="filtro" placeholder="Escribe para buscar" autocomplete="off" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" />
-          <select name="municipio" [attr.size]="filtro().trim() ? 4 : null" [ngModel]="f().municipioId" (ngModelChange)="cambiarMunicipio($event)">
-            <option value="" disabled>Elige el municipio</option>
-            @for (m of visibles(); track m.id) { <option [value]="m.id">{{ m.nombre }}</option> }
-          </select>
-          @if (envioSucursal.campo('municipioId'); as m) { <span class="msg">{{ m }}</span> }
-        </label>
+        <app-selector-municipio inputId="suc-municipio" [municipios]="municipios()" [valor]="f().municipioId" [deshabilitado]="soloLectura()"
+          [error]="envioSucursal.campo('municipioId')" (cambio)="cambiarMunicipio($event)" />
         <label>Localidad <span class="ayuda">(opcional)</span>
           <select name="localidad" [(ngModel)]="f().localidadId" [disabled]="!localidades().length">
             <option value="">{{ localidades().length ? 'Sin indicar' : 'Este municipio no tiene localidades' }}</option>

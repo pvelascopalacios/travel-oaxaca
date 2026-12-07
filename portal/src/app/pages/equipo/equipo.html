@@ -17,16 +17,17 @@
     @if (aviso(); as a) { <p class="aviso ok" role="status">{{ a }}</p> }
     @if (error(); as m) { <p class="aviso" role="alert">{{ m }}</p> }
 
-    <ul>
+    <ul class="miembros">
       @for (m of lista(); track m.usuarioId) {
-        <li class="miembro" [class.ocupada]="trabajandoId() === m.usuarioId">
+        <li class="miembro" [class.ocupada]="trabajandoId() === m.usuarioId" [class.invitada]="m.estado === 'invitada'">
           <span class="avatar" aria-hidden="true">{{ iniciales(m) }}</span>
           <div class="datos">
-            <strong>{{ m.nombre || m.correo }}</strong>
+            <strong>{{ m.nombre || m.correo }} @if (soyYo(m)) { <span class="etiqueta tu">Tú</span> }</strong>
             @if (m.nombre) { <span class="suave chico">{{ m.correo }}</span> }
             <div class="meta">
               <span class="etiqueta">{{ rol(m.rol) }}</span>
               <span class="estado" [class]="estadoMiembro(m.estado).clase">{{ estadoMiembro(m.estado).texto }}</span>
+              @if (desde(m); as d) { <span class="suave chico">{{ d }}</span> }
             </div>
           </div>
           @if (esDueno() && m.rol !== 'propietario' && !soloLectura()) {
@@ -44,17 +45,33 @@
         </li>
       }
     </ul>
+    @if (soloYo()) {
+      <div class="solo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 5.5a3 3 0 0 1 0 6M19 14c1.6.8 2.5 2.6 2.5 5" /></svg>
+        <div><strong>Hoy administras tú solo este negocio</strong><div class="chico suave">Invita a alguien de confianza para que te ayude a mantener la ficha, las fotos y las promociones.</div></div>
+      </div>
+    }
+  </section>
+
+  <section class="tarjeta" aria-label="Qué puede hacer cada persona">
+    <h2>Qué puede hacer cada persona</h2>
+    <div class="roles">
+      <div class="rol"><h3>Propietario</h3><ul><li>Editar ficha, fotos, opciones y promociones</li><li>Invitar y quitar personas</li><li>Ver el plan y los pagos</li></ul></div>
+      <div class="rol"><h3>Colaborador</h3><ul><li>Editar ficha, fotos, opciones y promociones</li><li class="no">No puede invitar ni quitar personas</li></ul></div>
+    </div>
   </section>
 
   @if (esDueno() && !soloLectura()) {
     <form class="tarjeta" (ngSubmit)="invitar()" novalidate>
       <h2>Invitar a alguien</h2>
       <label [class.error]="errorCorreo()">Correo de la persona
-        <input type="email" name="correo" autocomplete="off" [ngModel]="correo()" (ngModelChange)="correo.set($event)" placeholder="persona@correo.com" />
+        <span class="con-boton">
+          <input type="email" name="correo" autocomplete="off" [ngModel]="correo()" (ngModelChange)="correo.set($event)" placeholder="persona@correo.com" />
+          <button type="submit" class="boton" [disabled]="invitando()">{{ invitando() ? 'Enviando…' : 'Enviar invitación' }}</button>
+        </span>
         @if (errorCorreo(); as m) { <span class="msg">{{ m }}</span> }
       </label>
       <p class="suave chico">Debe tener una cuenta en Travel Oaxaca con el correo verificado. Recibirá la invitación en «Mis negocios» y podrá aceptarla o rechazarla. Puedes enviar hasta 5 invitaciones al día.</p>
-      <div><button type="submit" class="boton" [disabled]="invitando()">{{ invitando() ? 'Enviando…' : 'Enviar invitación' }}</button></div>
     </form>
   } @else if (!esDueno()) {
     <p class="aviso" role="status">Solo el propietario puede invitar o quitar personas del equipo.</p>

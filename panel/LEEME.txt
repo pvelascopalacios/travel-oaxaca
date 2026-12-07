@@ -1,0 +1,31 @@
+PANEL · REDISEÑO "CLARO Y LIMPIO" · ENTREGA 1 (marco + estilos globales + Hoy)
+NO compilado aquí (solo verifiqué que el SCSS compila). Corre `ng serve` y dime si marca algo.
+
+COPIA (reemplaza / agrega), tal cual, dentro de panel/:
+  src/styles.scss                    ← REEMPLAZA (tokens y estilos base: botones, chips de estado, tarjetas, campos)
+  src/app/core/iconos.ts             ← NUEVO (íconos del panel; el menú y Hoy los comparten)
+  src/app/layout/shell.html          ← REEMPLAZA
+  src/app/layout/shell.scss          ← REEMPLAZA
+  src/app/layout/shell.ts            ← REEMPLAZA
+  src/app/pages/hoy/hoy.html         ← REEMPLAZA
+  src/app/pages/hoy/hoy.scss         ← REEMPLAZA
+  src/app/pages/hoy/hoy.ts           ← REEMPLAZA
+
+QUÉ CAMBIA
+  · Menú lateral claro, con secciones siempre visibles (sin acordeones), ícono por página y contadores de pendientes.
+    Greca de marca arriba, «Ir a…» (Ctrl K), tu nombre y rol abajo con botón de salir.
+  · Barra superior con migas ("Negocios y cobros / Cobros") y una campana que lleva a «Hoy» (punto rojo si hay pendientes).
+  · Estilos globales (styles.scss): fondo cálido, tarjetas con sombra suave, botones de 10 px, chips de estado con punto de color,
+    campos con foco en grana. Esto cambia el aspecto de TODAS las pantallas del panel a la vez.
+  · Hoy: tarjetas con ícono de color, lista «Lo que lleva más tiempo esperando» con iniciales de cada negocio,
+    y «Últimos 7 días» con vistas, contactos, tasa de contacto y dispositivos (comparado con los 7 días anteriores).
+  · El celular conserva la barra inferior y la hoja «Más»; la barra de arriba pasa a ser clara.
+
+NOTAS HONESTAS
+  · La API da totales por periodo, no por día; por eso «Últimos 7 días» muestra números y cambio %, no una gráfica de barras.
+  · Modo oscuro: NO incluido en esta entrega (el panel tiene colores fijos en muchas pantallas).
+  · La campana es un atajo a «Hoy»; no abre un panel de notificaciones propio.
+  · Tablas, Negocios, Cola de revisión y el resto de pantallas se rediseñan en las entregas 2 y siguientes; mientras tanto
+    heredan los estilos globales nuevos y se ven bien, pero conservan su disposición actual.
+  · Mi base es la copia del repo en GitHub (con la UI "completo" y tipos de lugar). Si tu shell.* o hoy.* local tiene
+    cambios que no subiste, avísame y lo mezclo.

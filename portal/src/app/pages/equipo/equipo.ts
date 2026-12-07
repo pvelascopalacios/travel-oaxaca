@@ -1,8 +1,9 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api';
-import { errorDeCorreo, estadoMiembro, inicialesDe, miembrosVisibles, rolMiembroTexto } from '../../core/comercial';
+import { errorDeCorreo, estadoMiembro, fechaLarga, inicialesDe, miembrosVisibles, rolMiembroTexto } from '../../core/comercial';
 import { Ficha, Miembro } from '../../core/modelos';
+import { Sesion } from '../../core/sesion';
 import { ErrorApi, esPropietario, estadoInfo, leerError } from '../../core/portal';
 
 /** Quiénes pueden administrar el negocio. El propietario invita y quita; los colaboradores solo ven el equipo. */
@@ -15,6 +16,7 @@ import { ErrorApi, esPropietario, estadoInfo, leerError } from '../../core/porta
 export class Equipo implements OnInit {
   readonly id = input.required<string>();
   private readonly api = inject(Api);
+  private readonly sesion = inject(Sesion);
 
   protected readonly ficha = signal<Ficha | null>(null);
   protected readonly miembros = signal<Miembro[]>([]);
@@ -32,6 +34,20 @@ export class Equipo implements OnInit {
   protected readonly rol = rolMiembroTexto;
   protected readonly estadoMiembro = estadoMiembro;
   protected readonly iniciales = inicialesDe;
+
+  /** Si no hay nadie más que el propietario, se invita a sumar a alguien en vez de mostrar una lista de uno. */
+  protected readonly soloYo = computed(() => this.lista().length === 1 && this.esDueno());
+
+  protected soyYo(m: Miembro): boolean {
+    return !!m.usuarioId && m.usuarioId === this.sesion.usuario()?.id;
+  }
+
+  /** «Desde el 3 nov 2026» o «Invitada el 18 nov 2026 · espera su respuesta». */
+  protected desde(m: Miembro): string {
+    const f = fechaLarga(m.creadoEn);
+    if (!f) return '';
+    return m.estado === 'invitada' ? `Invitada el ${f} · espera su respuesta` : `Desde el ${f}`;
+  }
 
   protected readonly lista = computed(() => miembrosVisibles(this.miembros()));
   protected readonly esDueno = computed(() => esPropietario(this.ficha()?.rolMiembro));

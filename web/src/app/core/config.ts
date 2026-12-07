@@ -27,3 +27,18 @@ export const PORTAL_URL = new InjectionToken<string>('PORTAL_URL', {
 
 export const IDIOMAS = ['es', 'en'] as const;
 export type Idioma = (typeof IDIOMAS)[number];
+/** Redes del pie. Pon la dirección completa; si la dejas vacía, ese ícono no aparece. */
+export const REDES_PUBLICAS: { clave: 'facebook' | 'instagram' | 'tiktok'; etiqueta: string; url: string }[] = [
+  { clave: 'facebook', etiqueta: 'Facebook · Oaxaca Explora', url: 'https://www.facebook.com/exploraoaxacamexico' },
+  { clave: 'instagram', etiqueta: 'Instagram', url: '' },
+  { clave: 'tiktok', etiqueta: 'TikTok', url: '' },
+];
+
+/**
+ * Contacto público del pie. El WhatsApp va solo con dígitos y con lada de país, sin «+» ni espacios
+ * (ej. '529511234567'). Si dejas ambos vacíos, el bloque de contacto no se muestra.
+ */
+export const CONTACTO_PUBLICO = { correo: '', whatsapp: '' };
+
+/** Dirección de la app en Google Play. Mientras esté vacía, el pie muestra «Pronto». */
+export const APP_ANDROID_URL = '';

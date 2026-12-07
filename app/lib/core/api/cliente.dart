@@ -54,8 +54,17 @@ class _InterceptorSesion extends Interceptor {
     }
     final nuevos = await (_renovando ??= _renovar().whenComplete(() => _renovando = null));
     if (nuevos == null) {
+      // La sesión guardada ya no sirve (por ejemplo, la API se reinició con otra base). Se cierra y se repite la
+      // petición SIN token: las pantallas públicas (Explorar, Cerca…) deben funcionar sin iniciar sesión.
       await _ref.read(sesionProvider.notifier).expirada();
-      handler.next(err);
+      try {
+        req.extra[_marcaReintento] = true;
+        req.headers.remove('Authorization');
+        final respuesta = await _dio.fetch<dynamic>(req);
+        handler.resolve(respuesta);
+      } on DioException catch (e) {
+        handler.next(e);
+      }
       return;
     }
     try {

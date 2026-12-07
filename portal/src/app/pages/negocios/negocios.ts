@@ -1,16 +1,17 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { SelectorMunicipio } from '../../shared/selector-municipio';
 import { Sesion } from '../../core/sesion';
 import { Api } from '../../core/api';
-import { Invitacion, Municipio, NegocioResumen } from '../../core/modelos';
+import { Categoria, Invitacion, Municipio, NegocioResumen } from '../../core/modelos';
 import { fechaLarga } from '../../core/comercial';
 import { ErrorApi, OpcionCategoria, categoriasElegibles, estadoInfo, inicial, leerError, nombreCategoria, rolTexto } from '../../core/portal';
 
 /** Mis negocios: la lista de la persona y el formulario para registrar uno nuevo (nace en borrador). */
 @Component({
   selector: 'app-negocios',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, SelectorMunicipio],
   templateUrl: './negocios.html',
   styleUrl: './negocios.scss',
 })
@@ -37,14 +38,22 @@ export class Negocios implements OnInit {
   protected nombre = '';
   protected categoriaId = '';
   protected municipioId = '';
-  protected readonly filtro = signal('');
 
-  /** Municipios que coinciden con lo escrito (sin acentos ni mayúsculas); el elegido siempre se queda. */
-  protected readonly municipiosVisibles = computed(() => {
-    const f = quitarAcentos(this.filtro().trim());
-    const todos = this.municipios();
-    return f ? todos.filter((m) => quitarAcentos(m.nombre).includes(f) || m.id === this.municipioId) : todos;
-  });
+  // Categoría en dos pasos: primero el tipo (raíz) y luego la opción.
+  protected readonly arbol = signal<Categoria[]>([]);
+  protected readonly raizId = signal('');
+  protected readonly raizActual = computed(() => this.arbol().find((c) => c.id === this.raizId()) ?? null);
+  protected readonly categoriaElegida = signal<Categoria | null>(null);
+
+  protected readonly municipioElegido = signal<Municipio | null>(null);
+
+  protected readonly nombreEscrito = signal('');
+
+  protected readonly vistaPrevia = computed(() => ({
+    nombre: this.nombreEscrito().trim(),
+    categoria: this.categoriaElegida() ? `${this.raizActual()?.nombre ?? ''} › ${this.categoriaElegida()!.nombre}` : '',
+    municipio: this.municipioElegido() ? `${this.municipioElegido()!.nombre}${this.municipioElegido()!.regionNombre ? ', ' + this.municipioElegido()!.regionNombre : ''}` : '',
+  }));
 
   protected readonly nombreUsuario = this.sesion.primerNombre;
 
@@ -79,7 +88,10 @@ export class Negocios implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarInvitaciones();
-    this.api.categorias().subscribe({ next: (c) => this.categorias.set(categoriasElegibles(c)), error: () => this.catalogoFallo.set(true) });
+    this.api.categorias().subscribe({ next: (c) => {
+        this.categorias.set(categoriasElegibles(c));
+        this.arbol.set(c);
+      }, error: () => this.catalogoFallo.set(true) });
   }
 
   protected cargar(): void {
@@ -132,10 +144,50 @@ export class Negocios implements OnInit {
   protected cancelar(): void {
     this.abierto.set(false);
     this.error.set({ general: null, campos: {} });
+    this.nombre = '';
+    this.nombreEscrito.set('');
+    this.raizId.set('');
+    this.categoriaId = '';
+    this.categoriaElegida.set(null);
+    this.municipioId = '';
+    this.municipioElegido.set(null);
   }
 
   protected campo(n: string): string | null {
     return this.error().campos[n] ?? null;
+  }
+
+  protected cambiaNombre(v: string): void {
+    this.nombre = v;
+    this.nombreEscrito.set(v);
+  }
+
+  protected icono(clave: string): string {
+    return ICONOS[clave] ?? ICONOS['_'];
+  }
+
+  private quitarError(c: string): void {
+    const { [c]: _, ...resto } = this.error().campos;
+    this.error.update((e) => ({ ...e, campos: resto }));
+  }
+
+  protected elegirRaiz(c: Categoria): void {
+    this.raizId.set(c.id);
+    this.categoriaId = '';
+    this.categoriaElegida.set(null);
+    // Un tipo sin opciones dentro se elige directamente.
+    if (!c.hijas?.length) this.elegirCategoria(c);
+  }
+
+  protected elegirCategoria(c: Categoria): void {
+    this.categoriaId = c.id;
+    this.categoriaElegida.set(c);
+    this.quitarError('categoriaId');
+  }
+
+  protected alElegirMunicipio(id: string): void {
+    this.municipioId = id;
+    this.municipioElegido.set(this.municipios().find((m) => m.id === id) ?? null);
   }
 
   protected crear(): void {
@@ -143,7 +195,10 @@ export class Negocios implements OnInit {
     this.error.set({ general: null, campos: {} });
     const campos: Record<string, string> = {};
     if (!this.nombre.trim()) campos['nombreComercial'] = 'Escribe el nombre del negocio.';
-    if (!this.categoriaId) campos['categoriaId'] = 'Elige una categoría.';
+    if (!this.categoriaId) {
+      const r = this.raizActual();
+      campos['categoriaId'] = r ? `Elige una opción de ${r.nombre} para continuar.` : 'Elige el tipo de negocio.';
+    }
     if (!this.municipioId) campos['municipioId'] = 'Elige el municipio.';
     if (Object.keys(campos).length) {
       this.error.set({ general: null, campos });
@@ -163,6 +218,12 @@ export class Negocios implements OnInit {
   }
 }
 
-function quitarAcentos(t: string): string {
-  return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
+
+/** Iconos (trazos SVG de 24x24) por clave de categoría raíz; `_` es el de respaldo. */
+const ICONOS: Record<string, string> = {
+  hospedaje: 'M3 19V7M3 13h18v6M21 13v-2a3 3 0 0 0-3-3h-7v5',
+  comida: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3',
+  tours: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
+  artesanias: 'M6 3h12l2 6a4 4 0 0 1-4 4h-1v8H9v-8H8a4 4 0 0 1-4-4z',
+  _: 'M4 7h16v13H4zM9 7V4h6v3',
+};

@@ -9,6 +9,7 @@ import { Envio } from '../../core/envio';
 import { Ficha, Localidad, Municipio, ResultadoCambio, Sucursal } from '../../core/modelos';
 import { EstadoGuardado } from '../../shared/estado-guardado';
 import { SelectorMapa } from '../../shared/selector-mapa';
+import { SelectorMunicipio } from '../../shared/selector-municipio';
 
 interface FormSucursal {
   nombre: string;
@@ -22,12 +23,11 @@ interface FormSucursal {
 
 const NUEVA = 'nueva';
 const vacia = (): FormSucursal => ({ nombre: '', municipioId: '', localidadId: '', direccionTexto: '', referencia: '', latitud: '', longitud: '' });
-const sinAcentos = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Sucursales (con su mapa), horarios por día con varias franjas y fechas especiales. */
 @Component({
   selector: 'app-seccion-ubicacion',
-  imports: [FormsModule, EstadoGuardado, SelectorMapa],
+  imports: [FormsModule, EstadoGuardado, SelectorMapa, SelectorMunicipio],
   templateUrl: './seccion-ubicacion.html',
   styleUrl: './seccion-ubicacion.scss',
 })
@@ -45,7 +45,6 @@ export class SeccionUbicacion {
   protected readonly seleccion = signal<string | null>(null);
   protected readonly f = signal<FormSucursal>(vacia());
   protected readonly localidades = signal<Localidad[]>([]);
-  protected readonly filtro = signal('');
   protected readonly confirmandoBorrar = signal(false);
   protected readonly dias = signal<DiaEditable[]>([]);
   protected readonly fechas = signal<ExcepcionEditable[]>([]);
@@ -61,11 +60,6 @@ export class SeccionUbicacion {
   protected readonly lat = computed(() => aNumero(this.f().latitud));
   protected readonly lng = computed(() => aNumero(this.f().longitud));
   protected readonly municipioElegido = computed(() => this.municipios().find((m) => m.id === this.f().municipioId) ?? null);
-  protected readonly visibles = computed(() => {
-    const t = sinAcentos(this.filtro().trim());
-    const todos = this.municipios();
-    return t ? todos.filter((m) => sinAcentos(m.nombre).includes(t) || m.id === this.f().municipioId) : todos;
-  });
 
   constructor() {
     // Al cargar la ficha se abre la sucursal principal.
@@ -82,7 +76,6 @@ export class SeccionUbicacion {
     this.envioSucursal.limpiar();
     this.envioHorarios.limpiar();
     this.envioFechas.limpiar();
-    this.filtro.set('');
     if (id === NUEVA) {
       const principal = this.sucursales().find((s) => s.esPrincipal);
       this.f.set({ ...vacia(), municipioId: principal?.municipioId ?? '' });

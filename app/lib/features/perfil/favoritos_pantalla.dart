@@ -10,6 +10,7 @@ import '../detalle/repositorio.dart';
 import '../detalle/widgets.dart';
 import '../explorar/widgets.dart';
 import 'invitar_a_ingresar.dart';
+import '../../core/esqueleto.dart';
 
 class FavoritosPantalla extends ConsumerStatefulWidget {
   const FavoritosPantalla({super.key});
@@ -26,7 +27,7 @@ class _FavoritosPantallaState extends ConsumerState<FavoritosPantalla> {
     final sesion = ref.watch(sesionProvider);
     final usuario = sesion.valueOrNull;
     if (sesion.isLoading && usuario == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const SafeArea(bottom: false, child: EsqLista());
     }
     if (usuario == null) {
       return const InvitarAIngresar(
@@ -39,7 +40,7 @@ class _FavoritosPantallaState extends ConsumerState<FavoritosPantalla> {
     return SafeArea(
       bottom: false,
       child: favs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const EsqLista(),
         error: (e, _) => EstadoVacio(
           icono: Icons.cloud_off_outlined,
           titulo: 'No pudimos cargar',

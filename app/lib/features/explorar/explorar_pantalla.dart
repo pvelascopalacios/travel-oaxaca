@@ -11,6 +11,8 @@ import '../rutas/repositorio.dart';
 import '../rutas/widgets.dart';
 import 'repositorio.dart';
 import 'widgets.dart';
+import '../../core/esqueleto.dart';
+import 'tipos_lugar.dart';
 
 /// Los negocios de una categoría principal (clave = sus ids unidos por coma).
 final seccionProvider = FutureProvider.family<List<NegocioTarjeta>, String>((ref, ids) async {
@@ -137,6 +139,7 @@ class ExplorarPantalla extends ConsumerWidget {
                     for (final c in chips.take(4)) _SeccionCategoria(chip: c),
                   ]),
                 ),
+              const SliverToBoxAdapter(child: _SeccionTipos()),
               const SliverToBoxAdapter(child: _SeccionEventos()),
               const SliverToBoxAdapter(child: _SeccionRutas()),
               SliverToBoxAdapter(
@@ -166,9 +169,7 @@ class ExplorarPantalla extends ConsumerWidget {
                           ),
                         ),
                       ),
-                loading: () => const SliverToBoxAdapter(
-                  child: Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-                ),
+                loading: () => const SliverToBoxAdapter(child: _EsqRegiones()),
                 error: (e, _) => SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
@@ -496,7 +497,7 @@ class _SeccionCategoria extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator(strokeWidth: 2.5))),
+      loading: () => const EsqCarrusel(),
       error: (e, _) => Padding(
         padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
         child: _ErrorSeccion(error: e, reintentar: () => ref.invalidate(seccionProvider(chip.ids.join(',')))),
@@ -589,7 +590,7 @@ class _SeccionDestacados extends ConsumerWidget {
                 ],
               ),
             ),
-      loading: () => const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+      loading: () => const EsqCarrusel(),
       error: (e, _) => Padding(
         padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
         child: _ErrorSeccion(error: e, reintentar: () => ref.invalidate(destacadosProvider)),
@@ -742,6 +743,79 @@ class _SeccionRutas extends ConsumerWidget {
         );
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+
+/// Las tarjetas de región mientras cargan (mismo grid de dos columnas).
+class _EsqRegiones extends StatelessWidget {
+  const _EsqRegiones();
+
+  @override
+  Widget build(BuildContext context) {
+    final ancho = (MediaQuery.sizeOf(context).width - 36 - 12) / 2;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [for (var i = 0; i < 4; i++) Esqueleto(ancho: ancho, alto: 110, radio: 22)],
+      ),
+    );
+  }
+}
+
+
+/// Atajos por tipo de lugar: abren Lugares ya filtrado.
+class _SeccionTipos extends StatelessWidget {
+  const _SeccionTipos();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 26, 18, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _EncabezadoSeccion(
+            titulo: 'Lugares para conocer',
+            texto: 'Elige qué tipo de lugar quieres ver.',
+            alVerTodo: () => context.push('/buscar?tab=lugares'),
+          ),
+          const SizedBox(height: 14),
+          GridView.count(
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 0.95,
+            children: [
+              for (final t in tiposLugar.take(8))
+                Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => context.push('/buscar?tab=lugares&tipo=${t.clave}'),
+                    child: Container(
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: Colores.linea)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(t.emoji, style: const TextStyle(fontSize: 24)),
+                          const SizedBox(height: 4),
+                          Text(t.nombre, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

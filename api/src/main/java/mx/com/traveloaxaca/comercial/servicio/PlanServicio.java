@@ -82,7 +82,12 @@ public class PlanServicio {
     @Transactional(readOnly = true)
     public PlanNegocioDto miPlan(Actor actor, UUID negocioId) {
         acceso.equipo(actor, negocioId);
-        PlanDto plan = planDe(negocioId);
+        PlanDto efectivo = planDe(negocioId);
+        PlanDto registrado = planes.planRegistradoDe(negocioId).orElse(efectivo);
+        // Nombre y clave del plan registrado; permisos y límites de lo que rige hoy (con lanzamiento, los de Pro).
+        PlanDto plan = new PlanDto(registrado.id(), registrado.clave(), registrado.nombre(), efectivo.limiteFotos(),
+                efectivo.limiteOfertas(), efectivo.veEstadisticas(), efectivo.permitePromociones(),
+                efectivo.permitePatrocinio(), registrado.activo(), registrado.orden());
         SuscripcionDto s = suscripciones.vigenteDto(negocioId).orElse(null);
         UsoPlanDto uso = new UsoPlanDto(planes.fotosEnUso(negocioId), plan.limiteFotos(),
                 planes.ofertasEnUso(negocioId), plan.limiteOfertas());
@@ -92,6 +97,6 @@ public class PlanServicio {
             LocalDate limite = gracia && s.graciaHasta() != null ? s.graciaHasta() : s.fin();
             dias = (int) ChronoUnit.DAYS.between(hoy(), limite);
         }
-        return new PlanNegocioDto(plan, s, uso, gracia, dias, s == null);
+        return new PlanNegocioDto(plan, s, uso, gracia, dias, s == null, planes.lanzamiento());
     }
 }
